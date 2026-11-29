@@ -31,3 +31,4 @@ racket/doc/
 .swiftpm/
 docs/ideas/boundary/OSMB-*.geojson
 .scratch/
+registries/
