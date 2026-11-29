@@ -1,3 +1,18 @@
+body {
+  font-family: sans-serif;
+  margin: 0 auto;
+  max-width: 50em;
+  padding: 0 1em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: serif;
+}
+
+h1, h2, h3 {
+  border-bottom: 1px solid #a2a9b1;
+}
+
 nav#TOC {
   border: 1px solid #d8d8d8;
   border-radius: 4px;
@@ -9,17 +24,6 @@ nav#TOC {
 
 nav#TOC > ul {
   margin: 0;
-  padding-left: 0;
-  list-style: none;
-}
-
-nav#TOC ul ul {
-  margin: 0.2em 0 0.2em 1em;
-  padding-left: 1em;
-}
-
-nav#TOC li {
-  margin: 0.15em 0;
 }
 
 nav#TOC a {

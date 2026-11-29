@@ -1,11 +1,10 @@
-People's Rectified Coordinates (PRCoords) is a cross-language implementation of
+**People's Rectified Coordinates** (PRCoords) is a cross-language implementation of
 the "public secret" Chinese coordinate obfuscations GCJ-02 and BD-09, together
 with the fixed-point inverses.
 
 You are reading the literate Haskell port. 
-The other ports, the test vectors and the reference Python implementation live
-in the [main repository](https://github.com/Artoria2e5/PRCoords).
-
+The other ports and the test vectors live in the
+[main repository](https://github.com/Artoria2e5/PRCoords).
 The code is dedicated to the Public Domain under CC0.
 
 > {-# LANGUAGE Strict #-}
@@ -31,8 +30,14 @@ project.
 > data PCoords = PCoords { lat :: Double
 >                        , lon :: Double } deriving (Eq, Ord, Show)
 >
-> subtractPCoords :: PCoords -> PCoords -> PCoords
-> subtractPCoords a b = PCoords (lat a - lat b) (lon a - lon b)
+> instance Num PCoords where
+>     PCoords a b + PCoords c d = PCoords (a + c) (b + d)
+>     PCoords a b - PCoords c d = PCoords (a - c) (b - d)
+>     PCoords a b * PCoords c d = PCoords (a * c) (b * d)
+>     negate (PCoords a b) = PCoords (negate a) (negate b)
+>     abs (PCoords a b) = PCoords (abs a) (abs b)
+>     signum (PCoords a b) = PCoords (signum a) (signum b)
+>     fromInteger n = PCoords (fromInteger n) (fromInteger n)
 
 Constants
 ---------
@@ -153,7 +158,7 @@ It is the same `gcj_wgs` used by the other ports.
 > gcjWgs = withChinaCheck gcjWgsNC
 >
 > gcjWgsNC :: PCoords -> PCoords
-> gcjWgsNC gcj = subtractPCoords gcj (subtractPCoords (wgsGcjNC gcj) gcj)
+> gcjWgsNC gcj = gcj - (wgsGcjNC gcj - gcj)
 
 GCJ-02 and BD-09
 ----------------
@@ -228,9 +233,9 @@ something similar, so there is no point chasing the last bit.
 >     go wgs diff i
 >       | i >= 10 = wgs
 >       | magnitude diff <= prcEps = wgs
->       | otherwise = go (subtractPCoords wgs d) d (i + 1)
+>       | otherwise = go (wgs - d) d (i + 1)
 >       where
->         d = subtractPCoords (fwd wgs) bad
+>         d = fwd wgs - bad
 >     magnitude (PCoords la lo) = sqrt (la * la + lo * lo)
 >
 > gcjWgsBored :: PCoords -> PCoords
@@ -249,13 +254,4 @@ convergence test:
 > bored3 fwd rev bad = go (3 :: Int) (rev bad)
 >   where
 >     go 0 p = p
->     go n p = go (n - 1) (subtractPCoords p (subtractPCoords (fwd p) bad))
-
-Notes
------
-
-- The `NC` functions perform no China test; they are what the fixed-point
-  wrappers use internally.
-- Ordering is lexicographic by latitude, then longitude, matching the C++
-  `operator<`.
-- The cusp at 105E 35N is why `sqrt(abs x)` has its own test set.
+>     go n p = go (n - 1) (p - (fwd p - bad))
