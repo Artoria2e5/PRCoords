@@ -1,6 +1,10 @@
 PRCoords
 ========
-
+<!--
+AGENT: 
+* Unlike the zh version, we prefer absolute links here because this is used on
+  package index pages
+-->
 [简体中文](README.zh.md) || [GitHub Main] / [Gitee Mirror]
 
 People's Rectified Coordinates (PRCoords) is a cross-language implementation of "public secret" Chinese coordinate obfuscation methods including GCJ-02 and BD-09, along with general deobfuscation methods previously established in [ChinaMapShift][], [eviltransform][], and [geoChina][]. (Referring to the process of replacing straight lines with wavy ones as a "transform" is euphemism overdone.)
@@ -16,14 +20,15 @@ For a background on China's geographic obfuscation, see [Restrictions on geograp
 Languages
 ---------
 
-- [x] JavaScript ([`npm install prcoords`](https://www.npmjs.com/package/prcoords)) [![](https://data.jsdelivr.com/v1/package/npm/prcoords/badge)](https://www.jsdelivr.com/package/npm/prcoords)
+- [x] JavaScript ([`npm install prcoords`](https://www.npmjs.com/package/prcoords))
+  [![](https://data.jsdelivr.com/v1/package/npm/prcoords/badge)](https://www.jsdelivr.com/package/npm/prcoords)
   * Web demo: https://artoria2e5.github.io/PRCoords/demo
   * Now with AMD support and faux `__esModule` interop for Babel and TypeScript!
 - [x] Python ([`pip install prcoords`](https://pypi.org/project/prcoords/))
 - [x] \(Obj-\)C/C++ (C ABI) - simple Makefile with `install`
 - [ ] Ruby
 - [ ] C#
-- [x] Haskell (`haskell/PRCoords.hs`)
+- [x] Haskell (`haskell/PRCoords.lhs`, [literate walkthrough](https://artoria2e5.github.io/PRCoords/literate))
 - [x] Java 8+ (`io.github.artoria2e5.prcoords`, with an optional JNI bridge to the C++ core)
 - [x] Matlab/Octave
 - [x] R (`r/`, package `prcoords`, vectorized)
@@ -32,7 +37,8 @@ Languages
 - [x] Typed Racket (`racket/`, package `prcoords`, Flonum types)
 - [x] Go (`go/`, module `github.com/Artoria2e5/PRCoords`, package path `.../go`)
 - [x] Lua 5.1+ (`lua/PRCoords.lua`, a plain `PRCoords` table; `lua/mediawiki.lua` is a Scribunto shim)
-- [x] Swift 5+ (`swift/`, SwiftPM package `prcoords`, product `PRCoords`, d4 sinpi approximation) [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FArtoria2e5%2FPRCoords%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/Artoria2e5/PRCoords)
+- [x] Swift 5+ (`swift/`, SwiftPM package `prcoords`, product `PRCoords`, d4 sinpi approximation)
+  [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FArtoria2e5%2FPRCoords%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/Artoria2e5/PRCoords)
 
 Tests
 -----
@@ -43,8 +49,8 @@ faithful way, so its numbers travel well.
 
 Implementations are expected to ship a dumper that reads input coordinates and
 writes the same 8-column TSV layout as the reference, one line per point. The
-Python tool [`py/checkvecs.py`](py/checkvecs.py) then compares the dump with the
-vectors and reports the worst deviation per transform:
+Python tool [`py/checkvecs.py`](https://github.com/Artoria2e5/PRCoords/blob/master/py/checkvecs.py)
+then compares the dump with the vectors and reports the worst deviation per transform:
 
 ```console
 $ cpp/vecs TestVecs/inputs.tsv | python py/checkvecs.py - --profile badmath
@@ -56,8 +62,8 @@ double math, `badmath` for the `sinpi` approximation, `float` and
 `float-badmath` for the 32-bit build). The 105E 35N origin of the deviation
 polynomial sits on a cusp of the field, so it ships separately, with a sweep of
 neighbours, as `TestVecs/cusp.tsv`, and is not graded. See
-[`TestVecs/README.md`](TestVecs/README.md) for the format and the numbers
-behind each profile.
+[`TestVecs/README.md`](https://github.com/Artoria2e5/PRCoords/blob/master/TestVecs/README.md)
+for the format and the numbers behind each profile.
 
 API
 ---

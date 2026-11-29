@@ -113,14 +113,6 @@ function wgs_gcj(wgs, checkChina) {
 	
 	var x = wgs.lon - 105, y = wgs.lat - 35
 	
-	// These distortion functions accept (x = lon - 105, y = lat - 35).
-	// They return distortions in terms of arc lengths, in meters.
-	//
-	// In other words, you can pretty much figure out how much you will be off
-	// from WGS-84 just through evaulating them...
-	//
-	// For example, at the (mapped) center of China (105E, 35N), you get a
-	// default deviation of <300, -100> meters.
 	var dLat_m = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y +
 		0.2 * Math.sqrt(Math.abs(x)) + (
 	        2 * Math.sin(x * 6 * Math.PI) + 2 * Math.sin(x * 2 * Math.PI) +
@@ -138,13 +130,9 @@ function wgs_gcj(wgs, checkChina) {
     var radLat = wgs.lat / 180 * Math.PI
     var magic = 1 - GCJ_EE * Math.pow(Math.sin(radLat), 2) // just a common expr
     
-    // [[:en:Latitude#Length_of_a_degree_of_latitude]]
     var lat_deg_arclen = (Math.PI / 180) * (GCJ_A * (1 - GCJ_EE)) / Math.pow(magic, 1.5)
-    // [[:en:Longitude#Length_of_a_degree_of_longitude]]
     var lon_deg_arclen = (Math.PI / 180) * (GCJ_A * Math.cos(radLat) / Math.sqrt(magic))
     
-    // The screwers pack their deviations into degrees and disappear.
-    // Note how they are mixing WGS-84 and Krasovsky 1940 ellipsoids here...
     return {
     	lat: wgs.lat + (dLat_m / lat_deg_arclen),
     	lon: wgs.lon + (dLon_m / lon_deg_arclen),
@@ -160,24 +148,20 @@ function gcj_bd(gcj, __dummy__) {
 	var x = gcj.lon
 	var y = gcj.lat
 
-	// trivia: pycoordtrans actually describes how these values are calculated
 	var r = Math.sqrt(x * x + y * y) + 0.00002 * Math.sin(y * Math.PI * 3000 / 180)
 	var θ = Math.atan2(y, x) + 0.000003 * Math.cos(x * Math.PI * 3000 / 180)
 	
-	// Hard-coded default deviations again!
 	return {
 		lat: r * Math.sin(θ) + BD_DLAT,
 		lon: r * Math.cos(θ) + BD_DLON,
 	}
 }
 
-// Yes, we can implement a "precise" one too.
 // accuracy ~1e-7 deg (decimeter-level; exceeds usual data accuracy)
 function bd_gcj(bd, __dummy__) {
 	var x = bd.lon - BD_DLON
 	var y = bd.lat - BD_DLAT
 	
-	// trivia: pycoordtrans actually describes how these values are calculated
 	var r = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * Math.PI * 3000 / 180)
 	var θ = Math.atan2(y, x) - 0.000003 * Math.cos(x * Math.PI * 3000 / 180)
 	
@@ -195,15 +179,13 @@ function wgs_bd(bd, checkChina) {
 	return gcj_bd(wgs_gcj(bd, checkChina))
 }
 
-// generic "bored function" factory, Caijun 2014
-// gcj: 4 calls to wgs_gcj; ~0.1mm acc
+// Caijun 2014 fixed-point refinement
 function __bored__(fwd, rev) {
 	return function rev_bored(heck, checkChina) {
 		if (checkChina === undefined) checkChina = true
 		var curr = rev(heck, checkChina)
 		var diff = {lat: Infinity, lon: Infinity}
 
-		// Wait till we hit fixed point or get bored
 		var i = 0
 		while (Math.max(Math.abs(diff.lat), Math.abs(diff.lon)) > PRC_EPS && i++ < 10) {
 			diff = _coord_diff(fwd(curr, checkChina), heck)
@@ -222,19 +204,11 @@ var exports = {
 	bd_gcj: bd_gcj,
 	wgs_bd: wgs_bd,
 	bd_wgs: bd_wgs,
-	
-	// Precise functions using caijun 2014 method
-	//
-	// Why "bored"? Because they usually exceed source data accuracy -- the
-	// original GCJ implementation contains noise from a linear-modulo PRNG,
-	// and Baidu seems to do similar things with their API too.
 	__bored__: __bored__,
 	gcj_wgs_bored: __bored__(wgs_gcj, gcj_wgs),
 	bd_gcj_bored: __bored__(gcj_bd, bd_gcj),
 	bd_wgs_bored: __bored__(wgs_bd, bd_wgs),
 }
-// We can stub this out too if we are aiming for ES3, but then there are no
-// trailing commas
 Object.defineProperty(exports, '__esModule', { value: true })
 
 return exports

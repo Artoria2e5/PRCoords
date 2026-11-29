@@ -1,0 +1,37 @@
+nav#TOC {
+  border: 1px solid #d8d8d8;
+  border-radius: 4px;
+  background: #fafafa;
+  padding: 0.75em 1em;
+  margin: 1.5em 0;
+  font-size: 0.95em;
+}
+
+nav#TOC > ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+nav#TOC ul ul {
+  margin: 0.2em 0 0.2em 1em;
+  padding-left: 1em;
+}
+
+nav#TOC li {
+  margin: 0.15em 0;
+}
+
+nav#TOC a {
+  text-decoration: none;
+}
+
+nav#TOC a:hover {
+  text-decoration: underline;
+}
+
+#toc-title {
+  margin: 0 0 0.35em;
+  font-size: 1em;
+  border-bottom: none;
+}

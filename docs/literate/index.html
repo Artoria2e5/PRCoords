@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>People's Rectified Coordinates</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">People's Rectified Coordinates</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Contents</h2>
+<ul>
+<li><a href="#points" id="toc-points">Points</a></li>
+<li><a href="#constants" id="toc-constants">Constants</a></li>
+<li><a href="#the-china-check" id="toc-the-china-check">The China
+check</a></li>
+<li><a href="#wgs-84-to-gcj-02" id="toc-wgs-84-to-gcj-02">WGS-84 to
+GCJ-02</a></li>
+<li><a href="#gcj-02-back-to-wgs-84"
+id="toc-gcj-02-back-to-wgs-84">GCJ-02 back to WGS-84</a></li>
+<li><a href="#gcj-02-and-bd-09" id="toc-gcj-02-and-bd-09">GCJ-02 and
+BD-09</a></li>
+<li><a href="#the-bored-fixed-point" id="toc-the-bored-fixed-point">The
+“bored” fixed point</a></li>
+<li><a href="#notes" id="toc-notes">Notes</a></li>
+</ul>
+</nav>
+<p>People’s Rectified Coordinates (PRCoords) is a cross-language
+implementation of the “public secret” Chinese coordinate obfuscations
+GCJ-02 and BD-09, together with the fixed-point inverses.</p>
+<p>You are reading the literate Haskell port. The other ports, the test
+vectors and the reference Python implementation live in the <a
+href="https://github.com/Artoria2e5/PRCoords">main repository</a>.</p>
+<p>The code is dedicated to the Public Domain under CC0.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE Strict #-}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">PRCoords</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    ( <span class="dt">PCoords</span>(<span class="op">..</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    , inChina</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    , wgsGcj, wgsGcjNC</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    , gcjWgs, gcjWgsNC</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    , gcjBd, gcjBdNC, bdGcj, bdGcjNC</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    , wgsBd, wgsBdNC</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    , bdWgs, bdWgsNC</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    , gcjWgsBored, bdGcjBored, bdWgsBored</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    , bored3</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">where</span></span></code></pre></div>
+<h2 id="points">Points</h2>
+<p>A point is a pair of degrees. Latitude is first, matching the rest of
+the project.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">PCoords</span> <span class="ot">=</span> <span class="dt">PCoords</span> {<span class="ot"> lat ::</span> <span class="dt">Double</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                       ,<span class="ot"> lon ::</span> <span class="dt">Double</span> } <span class="kw">deriving</span> (<span class="dt">Eq</span>, <span class="dt">Ord</span>, <span class="dt">Show</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ot">subtractPCoords ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>subtractPCoords a b <span class="ot">=</span> <span class="dt">PCoords</span> (lat a <span class="op">-</span> lat b) (lon a <span class="op">-</span> lon b)</span></code></pre></div>
+<h2 id="constants">Constants</h2>
+<p>GCJ-02 uses the Krasovsky 1940 ellipsoid (the SK-42 ellipsoid) for
+calculating the shift. The semimajor axis ‘’a’’ is 6378245 m; the
+flattening ‘’f’’ is 1/298.3, hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><mi>f</mi><mo>−</mo><msup><mi>f</mi><mn>2</mn></msup><mo>=</mo><mn>0.00669342162296594323</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^2 = 2f - f^2 = 0.00669342162296594323.
+</annotation></semantics></math></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>gcjA, gcjEe, bdDLat, bdDLon,<span class="ot"> prcEps ::</span> <span class="dt">Double</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>gcjA <span class="ot">=</span> <span class="fl">6378245.0</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>gcjEe <span class="ot">=</span> <span class="fl">0.00669342162296594323</span></span></code></pre></div>
+<p>BD-09 adds the hard-coded Baidu offsets 0.0060 degrees north and
+0.0065 degrees east.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>bdDLat <span class="ot">=</span> <span class="fl">0.0060</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>bdDLon <span class="ot">=</span> <span class="fl">0.0065</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>prcEps <span class="ot">=</span> <span class="fl">1e-5</span></span></code></pre></div>
+<p>The distortion sums are multiples of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>,
+and the helpers are named after the C23 functions. We do not actually
+need to be this accurate.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ot">degToRad ::</span> <span class="dt">Double</span> <span class="ot">-&gt;</span> <span class="dt">Double</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>degToRad d <span class="ot">=</span> d <span class="op">*</span> (<span class="fu">pi</span> <span class="op">/</span> <span class="dv">180</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ot">sinpi ::</span> <span class="dt">Double</span> <span class="ot">-&gt;</span> <span class="dt">Double</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>sinpi x <span class="ot">=</span> <span class="fu">sin</span> (<span class="fu">pi</span> <span class="op">*</span> x)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ot">cospi ::</span> <span class="dt">Double</span> <span class="ot">-&gt;</span> <span class="dt">Double</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>cospi x <span class="ot">=</span> <span class="fu">cos</span> (<span class="fu">pi</span> <span class="op">*</span> x)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="ot">inf ::</span> <span class="dt">Double</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>inf <span class="ot">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span></span></code></pre></div>
+<h2 id="the-china-check">The China check</h2>
+<p>GCJ-02 and BD-09 are only defined inside China. The check below is a
+coarse rectangle. The caller should have its own check if it handles
+coordiantes from both inside and outside of china.</p>
+<p>The port therefore also exposes the <code>NC</code> variants for
+callers that have their own definition of “inside”.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ot">inChina ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>inChina (<span class="dt">PCoords</span> lat lon) <span class="ot">=</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.8293</span> <span class="op">&lt;=</span> lat <span class="op">&amp;&amp;</span> lat <span class="op">&lt;=</span> <span class="fl">55.8271</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a> <span class="op">&amp;&amp;</span> <span class="fl">72.004</span> <span class="op">&lt;=</span> lon <span class="op">&amp;&amp;</span> lon <span class="op">&lt;=</span> <span class="fl">137.8347</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ot">withChinaCheck ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>withChinaCheck f p</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> inChina p <span class="ot">=</span> f p</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> p</span></code></pre></div>
+<h2 id="wgs-84-to-gcj-02">WGS-84 to GCJ-02</h2>
+<p>GCJ-02 works by finding out the desired distortion of arc length,
+then converting to degrees.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ot">wgsGcj ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>wgsGcj <span class="ot">=</span> withChinaCheck wgsGcjNC</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ot">wgsGcjNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>wgsGcjNC (<span class="dt">PCoords</span> lat lon) <span class="ot">=</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">PCoords</span> (lat <span class="op">+</span> dLat <span class="op">/</span> arclenLat) (lon <span class="op">+</span> dLon <span class="op">/</span> arclenLon)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span></code></pre></div>
+<p>The two arc-length factors are the standard lengths of a degree of
+latitude and longitude on the SK-42 ellipsoid. Mixing WGS-84 and SK-42
+is, well, what the original obfuscator did and what we must continue
+doing.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>    rad <span class="ot">=</span> degToRad lat</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">=</span> <span class="fu">sin</span> rad</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    magic <span class="ot">=</span> <span class="dv">1</span> <span class="op">-</span> gcjEe <span class="op">*</span> s <span class="op">*</span> s</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    arclenLat <span class="ot">=</span> degToRad (gcjA <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> gcjEe) <span class="op">/</span> (magic <span class="op">**</span> <span class="fl">1.5</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    arclenLon <span class="ot">=</span> degToRad (gcjA <span class="op">*</span> <span class="fu">cos</span> rad <span class="op">/</span> <span class="fu">sqrt</span> magic)</span></code></pre></div>
+<p>The distortion functions are centred at 105E, 35N. The constant terms
+set a baseline error of (300, -100).</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">=</span> lon <span class="op">-</span> <span class="dv">105</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">=</span> lat <span class="op">-</span> <span class="dv">35</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    dLat <span class="ot">=</span> <span class="op">-</span><span class="dv">100</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> x <span class="op">+</span> <span class="dv">3</span> <span class="op">*</span> y <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> y <span class="op">*</span> y <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> x <span class="op">*</span> y</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="fu">sqrt</span> (<span class="fu">abs</span> x)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> (<span class="dv">20</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">*</span> ( <span class="dv">2</span> <span class="op">*</span> sinpi (x <span class="op">*</span> <span class="dv">6</span>) <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> sinpi (x <span class="op">*</span> <span class="dv">2</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                      <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> sinpi y <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> sinpi (y <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                      <span class="op">+</span> <span class="dv">16</span> <span class="op">*</span> sinpi (y <span class="op">/</span> <span class="dv">12</span>) <span class="op">+</span> <span class="dv">32</span> <span class="op">*</span> sinpi (y <span class="op">/</span> <span class="dv">30</span>))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    dLon <span class="ot">=</span> <span class="dv">300</span> <span class="op">+</span> x <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> y <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> x <span class="op">*</span> x <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> x <span class="op">*</span> y</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="fu">sqrt</span> (<span class="fu">abs</span> x)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> (<span class="dv">20</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">*</span> ( <span class="dv">2</span> <span class="op">*</span> sinpi (x <span class="op">*</span> <span class="dv">6</span>) <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> sinpi (x <span class="op">*</span> <span class="dv">2</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>                      <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> sinpi x <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> sinpi (x <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                      <span class="op">+</span> <span class="dv">15</span> <span class="op">*</span> sinpi (x <span class="op">/</span> <span class="dv">12</span>) <span class="op">+</span> <span class="dv">30</span> <span class="op">*</span> sinpi (x <span class="op">/</span> <span class="dv">30</span>))</span></code></pre></div>
+<h2 id="gcj-02-back-to-wgs-84">GCJ-02 back to WGS-84</h2>
+<p>The rough inverse reuses the forward map:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="monospace">𝚠</mi><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo>=</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚌</mi><mi mathvariant="monospace">𝚓</mi></mrow><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">wgsGcj</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚌</mi><mi mathvariant="monospace">𝚓</mi></mrow><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚌</mi><mi mathvariant="monospace">𝚓</mi></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathtt{wgs} = \mathtt{gcj} - (\operatorname{wgsGcj}(\mathtt{gcj}) - \mathtt{gcj}).
+</annotation></semantics></math></p>
+<p>One such step is accurate to roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2 \times 10^{-6}</annotation></semantics></math>
+degrees for the usual Chinese data. It is the same <code>gcj_wgs</code>
+used by the other ports.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgs ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>gcjWgs <span class="ot">=</span> withChinaCheck gcjWgsNC</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgsNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>gcjWgsNC gcj <span class="ot">=</span> subtractPCoords gcj (subtractPCoords (wgsGcjNC gcj) gcj)</span></code></pre></div>
+<h2 id="gcj-02-and-bd-09">GCJ-02 and BD-09</h2>
+<p>BD-09 is defined on top of GCJ-02. Treat the GCJ longitude/latitude
+pair as a plane, rotate-and-stretch it slightly, and add the Baidu
+offsets.</p>
+<p>The inverse subtracts the offsets first and uses the opposite signs.
+These constants are hard-coded by Baidu. <a
+href="https://github.com/zxteloiv/pycoordtrans/blob/master/coordtrans.cpp"><code>pycoordtrans/coordtrans.cpp</code></a>
+may contain some information on how they are determined.</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjBd ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>gcjBd <span class="ot">=</span> withChinaCheck gcjBdNC</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjBdNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>gcjBdNC (<span class="dt">PCoords</span> lat lon) <span class="ot">=</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">PCoords</span> (r <span class="op">*</span> <span class="fu">sin</span> theta <span class="op">+</span> bdDLat) (r <span class="op">*</span> <span class="fu">cos</span> theta <span class="op">+</span> bdDLon)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">=</span> lon</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">=</span> lat</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    r <span class="ot">=</span> <span class="fu">sqrt</span> (x <span class="op">*</span> x <span class="op">+</span> y <span class="op">*</span> y) <span class="op">+</span> <span class="fl">0.00002</span> <span class="op">*</span> sinpi (y <span class="op">*</span> <span class="dv">3000</span> <span class="op">/</span> <span class="dv">180</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    theta <span class="ot">=</span> <span class="fu">atan2</span> y x <span class="op">+</span> <span class="fl">0.000003</span> <span class="op">*</span> cospi (x <span class="op">*</span> <span class="dv">3000</span> <span class="op">/</span> <span class="dv">180</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcj ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>bdGcj <span class="ot">=</span> withChinaCheck bdGcjNC</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcjNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>bdGcjNC (<span class="dt">PCoords</span> lat lon) <span class="ot">=</span> <span class="dt">PCoords</span> (r <span class="op">*</span> <span class="fu">sin</span> theta) (r <span class="op">*</span> <span class="fu">cos</span> theta)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">=</span> lon <span class="op">-</span> bdDLon</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">=</span> lat <span class="op">-</span> bdDLat</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    r <span class="ot">=</span> <span class="fu">sqrt</span> (x <span class="op">*</span> x <span class="op">+</span> y <span class="op">*</span> y) <span class="op">-</span> <span class="fl">0.00002</span> <span class="op">*</span> sinpi (y <span class="op">*</span> <span class="dv">3000</span> <span class="op">/</span> <span class="dv">180</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    theta <span class="ot">=</span> <span class="fu">atan2</span> y x <span class="op">-</span> <span class="fl">0.000003</span> <span class="op">*</span> cospi (x <span class="op">*</span> <span class="dv">3000</span> <span class="op">/</span> <span class="dv">180</span>)</span></code></pre></div>
+<p>Each transform has a checked form that returns its input unchanged
+outside China, and an <code>NC</code> form that always applies the map.
+The composite checked forms test the input once and use the
+<code>NC</code> maps internally.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ot">wgsBd ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>wgsBd <span class="ot">=</span> withChinaCheck wgsBdNC</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ot">wgsBdNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>wgsBdNC <span class="ot">=</span> gcjBdNC <span class="op">.</span> wgsGcjNC</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgs ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>bdWgs <span class="ot">=</span> withChinaCheck bdWgsNC</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgsNC ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>bdWgsNC <span class="ot">=</span> gcjWgsNC <span class="op">.</span> bdGcjNC</span></code></pre></div>
+<h2 id="the-bored-fixed-point">The “bored” fixed point</h2>
+<p>The single-step inverse is close, but not close enough for archival
+work. The Caijun 2014 method takes the rough inverse as a guess and
+repeatedly applies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo>←</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">fwd</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="monospace">𝚋</mi><mi mathvariant="monospace">𝚊</mi><mi mathvariant="monospace">𝚍</mi></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathtt{guess} \leftarrow \mathtt{guess} -
+(\operatorname{fwd}(\mathtt{guess}) - \mathtt{bad}).
+</annotation></semantics></math></p>
+<p>It stops after ten rounds or once the correction is below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>
+degrees. The name “bored” is the project’s joke: the result usually
+exceeds the accuracy of the source data. The original GCJ implementation
+contains noise from a linear-congruential pseudo-random generator, and
+Baidu’s API appears to do something similar, so there is no point
+chasing the last bit.</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>bored fwd rev bad <span class="ot">=</span> go (rev bad) (<span class="dt">PCoords</span> inf inf) (<span class="dv">0</span><span class="ot"> ::</span> <span class="dt">Int</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    go wgs diff i</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> i <span class="op">&gt;=</span> <span class="dv">10</span> <span class="ot">=</span> wgs</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> magnitude diff <span class="op">&lt;=</span> prcEps <span class="ot">=</span> wgs</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> go (subtractPCoords wgs d) d (i <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="kw">where</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        d <span class="ot">=</span> subtractPCoords (fwd wgs) bad</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    magnitude (<span class="dt">PCoords</span> la lo) <span class="ot">=</span> <span class="fu">sqrt</span> (la <span class="op">*</span> la <span class="op">+</span> lo <span class="op">*</span> lo)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>gcjWgsBored <span class="ot">=</span> bored wgsGcjNC gcjWgs</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcjBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>bdGcjBored <span class="ot">=</span> bored gcjBdNC bdGcj</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>bdWgsBored <span class="ot">=</span> bored wgsBdNC bdWgs</span></code></pre></div>
+<p>Usually three rounds are enough, so a fixed-count variant skips the
+convergence test:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored3 ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>bored3 fwd rev bad <span class="ot">=</span> go (<span class="dv">3</span><span class="ot"> ::</span> <span class="dt">Int</span>) (rev bad)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    go <span class="dv">0</span> p <span class="ot">=</span> p</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    go n p <span class="ot">=</span> go (n <span class="op">-</span> <span class="dv">1</span>) (subtractPCoords p (subtractPCoords (fwd p) bad))</span></code></pre></div>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The <code>NC</code> functions perform no China test; they are what
+the fixed-point wrappers use internally.</li>
+<li>Ordering is lexicographic by latitude, then longitude, matching the
+C++ <code>operator&lt;</code>.</li>
+<li>The cusp at 105E 35N is why <code>sqrt(abs x)</code> has its own
+test set.</li>
+</ul>
+</body>
+</html>

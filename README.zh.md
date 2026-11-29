@@ -28,7 +28,7 @@ AGENT: 请注意相比直译，需要注意：
 - [x] \(Obj-\)C/C++（C ABI）—— 简单的 Makefile，带 `install`
 - [ ] Ruby
 - [ ] C#
-- [x] Haskell（`haskell/PRCoords.hs`）
+- [x] Haskell（`haskell/PRCoords.lhs`，[literate Haskell 讲解](docs/literate/)）
 - [x] Java 8+（`io.github.artoria2e5.prcoords`，可选 JNI 桥接到 C++ 核心）
 - [x] Matlab/Octave
 - [x] R（`r/`，包名 `prcoords`，向量化）
