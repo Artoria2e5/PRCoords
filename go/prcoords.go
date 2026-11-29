@@ -1,6 +1,7 @@
 // Package prcoords implements the GCJ-02 and BD-09 coordinate obfuscations
 // used on Chinese maps, plus the Caijun fixed-point refinement for the
 // inverses. Dedicated to the Public Domain under CC0.
+// https://artoria2e5.github.io/PRCoords/
 package prcoords
 
 import (
@@ -153,7 +154,7 @@ func BdWgsNC(b Coords) Coords { return GcjWgsNC(BdGcj(b)) }
 func bored(fwd, rev func(Coords) Coords) func(Coords) Coords {
 	return func(bad Coords) Coords {
 		wgs := rev(bad)
-		diff := Coords{99, 99}
+		diff := Coords{math.Inf(1), math.Inf(1)}
 		for i := 0; i < 10 && diff.Abs() > prcEps; i++ {
 			diff = fwd(wgs).Sub(bad)
 			wgs = wgs.Sub(diff)

@@ -2,6 +2,7 @@
 
 ;; People's Rectified Coordinates
 ;; Dedicated to the Public Domain under CC0
+;; https://artoria2e5.github.io/PRCoords/
 
 ;; Typed Racket, with every coordinate a Flonum so the checker keeps the
 ;; arithmetic in unboxed doubles. sin(pi x) and cos(pi x) get their own
@@ -202,7 +203,7 @@
 (: bored (-> (-> latlon latlon) (-> latlon latlon) latlon latlon))
 (define (bored fwd rev bad)
   (let loop ([wgs (rev bad)]
-             [diff (latlon 99.0 99.0)]
+             [diff (latlon +inf.0 +inf.0)]
              [i 0])
     (cond
       [(or (>= i 10) (<= (dcoord-abs diff (latlon 0.0 0.0)) prc-eps)) wgs]

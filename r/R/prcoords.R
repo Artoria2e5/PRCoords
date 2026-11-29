@@ -1,4 +1,5 @@
 # People's Rectified Coordinates, R port.  CC0.
+# https://artoria2e5.github.io/PRCoords/
 GCJ_A <- 6378245
 GCJ_EE <- 0.00669342162296594323
 BD_DLAT <- 0.006
@@ -102,7 +103,7 @@ bored <- function(fwd, rev) {
   function(lat, lon, check_china = TRUE) {
     bad <- cbind(lat, lon)
     out <- rev(lat, lon, check_china)
-    diff <- c(99, 99)
+    diff <- c(Inf, Inf)
     for (i in 1:10) {
       if (sqrt(sum(diff * diff)) <= PRC_EPS) break
       diff <- fwd(out[, 1], out[, 2]) - bad

@@ -79,7 +79,7 @@ bd_wgs(p::Coords; check_china::Bool = true) =
 function bored(fwd, rev)
     function (p::Coords; check_china::Bool = true)
         out = rev(p; check_china)
-        diff = Coords(99, 99)
+        diff = Coords(Inf, Inf)
         for _ in 1:10
             abs(diff) <= PRC_EPS && break
             diff = fwd(out) - p

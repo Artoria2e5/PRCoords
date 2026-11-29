@@ -53,7 +53,7 @@ public final class PRCoords {
         double y = wgs.lat() - 35;
 
         // Distortions in meters of arc length, as functions of (lon - 105,
-        // lat - 35). At 105E 35N the default is about <-300, -100> meters.
+        // lat - 35). At 105E 35N the default is <-300, -100> meters.
         double dLat_m = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y
             + 0.2 * sqrt(abs(x))
             + (2 * sin(x * 6 * PI) + 2 * sin(x * 2 * PI)
@@ -128,7 +128,7 @@ public final class PRCoords {
                                 java.util.function.BiFunction<Coords, Boolean, Coords> fwd,
                                 java.util.function.Function<Coords, Coords> rev) {
         Coords wgs = rev.apply(bad);
-        Coords diff = new Coords(99, 99); // canary
+        Coords diff = new Coords(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY); // canary
 
         for (int i = 0; i < 10 && diff.abs() > PRC_EPS; i++) {
             diff = fwd.apply(wgs, false).sub(bad);

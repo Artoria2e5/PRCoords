@@ -120,7 +120,7 @@ end
 local function bored(fwd, rev)
     return function(bad_lat, bad_lon, check_china)
         local wlat, wlon = rev(bad_lat, bad_lon, check_china)
-        local diff_lat, diff_lon = 99, 99
+        local diff_lat, diff_lon = math.huge, math.huge
         local i = 0
 
         while i < 10 and sqrt(diff_lat * diff_lat + diff_lon * diff_lon) >

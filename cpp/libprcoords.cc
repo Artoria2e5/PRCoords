@@ -80,15 +80,8 @@ PRCoords prcoords_wgs_gcj(PRCoords wgs) {
 	assume_coord(wgs);
 	PRCOORDS_NUM x = wgs.lon - 105, y = wgs.lat - 35;
 
-	// These distortion functions accept (x = lon - 105, y = lat - 35).
-	// They return distortions in terms of arc lengths, in meters.
-	//
-	// In other words, you can pretty much figure out how much you will be off
-	// from WGS-84 just through evaulating them...
-	// 
-	// For example, at the (mapped) center of China (105E, 35N), you get a
-	// default deviation of <300, -100> meters.
-#ifndef APPROX
+	// Distortions in meters of arc length, as functions of (lon - 105,
+	// lat - 35). At 105E 35N the default is <-300, -100> meters.
 	PRCOORDS_NUM dLat_m = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y
 		+ 0.2 * sqrt(fabs(x)) + (
 			2 * sinpi(x * 6) + 2 * sinpi(x * 2)
@@ -101,14 +94,6 @@ PRCoords prcoords_wgs_gcj(PRCoords wgs) {
 			+ 2 * sinpi(x) + 4 * sinpi(x / 3)
 			+ 15 * sinpi(x / 12) + 30 * sinpi(x / 30)
 		) * 20 / 3;
-#else
-	// Approximation code from julia side. I should probably
-	// extract the xy-to-ne thing, but that would mean making the whole
-	// program templates. Not today.
-	// FIXME: The coefficients are giving me ridiculously large numbers!
-	PRCOORDS_NUM dLat_m = 0;
-	PRCOORDS_NUM dLon_m = 0;
-#endif
 
 	// NOTE: badmath's sinpi is a minimax fit good to ~5e-8, which is
 	// about 1e-9 deg (0.1 mm) on the result. For IEEE sin, use
@@ -116,13 +101,9 @@ PRCoords prcoords_wgs_gcj(PRCoords wgs) {
 	PRCOORDS_NUM radLat = wgs.lat / 180;
 	PRCOORDS_NUM magic = 1 - GCJ_EE * pow(sinpi(radLat), 2); // just a common expr
 
-	// [[:en:Latitude#Length_of_a_degree_of_latitude]]
 	PRCOORDS_NUM lat_deg_arclen = (PRC_PI / 180) * (GCJ_A * (1 - GCJ_EE)) / pow(magic, 1.5);
-	// [[:en:Longitude#Length_of_a_degree_of_longitude]]
 	PRCOORDS_NUM lon_deg_arclen = (PRC_PI / 180) * (GCJ_A * cospi(radLat) / sqrt(magic));
 	
-	// The screwers pack their deviations into degrees and disappear.
-	// Note how they are mixing WGS-84 and Krasovsky 1940 ellipsoids here...
 	return PRCoords{
 		wgs.lat + (dLat_m / lat_deg_arclen),
 		wgs.lon + (dLon_m / lon_deg_arclen),
@@ -139,11 +120,9 @@ PRCoords prcoords_gcj_bd(PRCoords gcj) {
 	PRCOORDS_NUM x = gcj.lon;
 	PRCOORDS_NUM y = gcj.lat;
 	
-	// trivia: pycoordtrans actually describes how these values are calculated
 	PRCOORDS_NUM r = sqrt(x * x + y * y) + 0.00002 * sinpi(y * 3000 / 180);
 	PRCOORDS_NUM t = atan2(y, x) + 0.000003 * cospi(x * 3000 / 180);
 	
-	// Hard-coded default deviations again!
 	return PRCoords{
 		r * sin(t) + BD_DLAT,
 		r * cos(t) + BD_DLON,

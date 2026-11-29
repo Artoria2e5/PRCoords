@@ -1,3 +1,5 @@
+/// People's Rectified Coordinates
+/// https://artoria2e5.github.io/PRCoords/
 import Foundation
 
 /// Latitude and longitude in degrees.
@@ -165,7 +167,7 @@ internal func refined(_ bad: Coords,
                       forward: (Coords) -> Coords,
                       reverse: (Coords) -> Coords) -> Coords {
     var wgs = reverse(bad)
-    var diff = Coords(99, 99)
+    var diff = Coords(.infinity, .infinity)
     var i = 0
 
     while i < 10 && diff.magnitude > PRCoords.prcEps {

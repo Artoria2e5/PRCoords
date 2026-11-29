@@ -45,6 +45,8 @@ import collections
 GCJ_A = 6378245
 GCJ_EE = 0.00669342162296594323 # f = 1/298.3; e^2 = 2*f - f**2
 
+_inf = float('inf') # Python 2 has no math.inf; parse once
+
 # Epsilon to use for "exact" iterations.
 # Wanna troll? Use Number.EPSILON. 1e-13 in 15 calls for gcj.
 # @const
@@ -178,7 +180,7 @@ def _bored(fwd, rev):
     def rev_bored(bad, check_china=True):
         wgs = rev(bad)
         bad = Coords(*bad)
-        diff = Coords(99, 99) # canary
+        diff = Coords(_inf, _inf) # canary
 
         # Wait till we hit fixed point or get bored
         i = 0
