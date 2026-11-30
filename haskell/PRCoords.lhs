@@ -214,7 +214,8 @@ The "bored" fixed point
 -----------------------
 
 The single-step inverse is close, but not close enough for archival work. The
-Caijun 2014 method takes the rough inverse as a guess and repeatedly applies
+caller supplies that rough inverse as the initial guess, and the Caijun 2014
+method repeatedly applies
 
 $$
 \mathtt{guess} \leftarrow \mathtt{guess} -
@@ -227,8 +228,8 @@ of the source data. The original GCJ implementation contains noise from a
 linear-congruential pseudo-random generator, and Baidu's API appears to do
 something similar, so there is no point chasing the last bit.
 
-> bored :: (PCoords -> PCoords) -> (PCoords -> PCoords) -> PCoords -> PCoords
-> bored fwd rev bad = go (rev bad) (PCoords inf inf) (0 :: Int)
+> bored :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
+> bored fwd guess bad = go guess (PCoords inf inf) (0 :: Int)
 >   where
 >     go wgs diff i
 >       | i >= 10 = wgs
@@ -239,19 +240,19 @@ something similar, so there is no point chasing the last bit.
 >     magnitude (PCoords la lo) = sqrt (la * la + lo * lo)
 >
 > gcjWgsBored :: PCoords -> PCoords
-> gcjWgsBored = bored wgsGcjNC gcjWgs
+> gcjWgsBored bad = bored wgsGcjNC (gcjWgs bad) bad
 >
 > bdGcjBored :: PCoords -> PCoords
-> bdGcjBored = bored gcjBdNC bdGcj
+> bdGcjBored bad = bored gcjBdNC (bdGcj bad) bad
 >
 > bdWgsBored :: PCoords -> PCoords
-> bdWgsBored = bored wgsBdNC bdWgs
+> bdWgsBored bad = bored wgsBdNC (bdWgs bad) bad
 
 Usually three rounds are enough, so a fixed-count variant skips the
 convergence test:
 
-> bored3 :: (PCoords -> PCoords) -> (PCoords -> PCoords) -> PCoords -> PCoords
-> bored3 fwd rev bad = go (3 :: Int) (rev bad)
+> bored3 :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
+> bored3 fwd guess bad = go (3 :: Int) guess
 >   where
 >     go 0 p = p
 >     go n p = go (n - 1) (p - (fwd p - bad))
