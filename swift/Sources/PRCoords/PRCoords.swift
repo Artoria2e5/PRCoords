@@ -111,6 +111,7 @@ public func deviationMeters(_ p: Coords) -> (lat: Double, lon: Double) {
     return (dLatM, dLonM)
 }
 
+/// WGS &rarr; GCJ
 public func wgsGcj(_ wgs: Coords, checkChina: Bool = true) -> Coords {
     if checkChina && !inChina(wgs) {
         return wgs
@@ -129,11 +130,13 @@ public func wgsGcj(_ wgs: Coords, checkChina: Bool = true) -> Coords {
     return Coords(wgs.lat + dLatM / latArc, wgs.lon + dLonM / lonArc)
 }
 
+/// GCJ &rarr; WGS (fast)
 public func gcjWgs(_ gcj: Coords, checkChina: Bool = true) -> Coords {
     let wgs = wgsGcj(gcj, checkChina: checkChina)
     return Coords(2 * gcj.lat - wgs.lat, 2 * gcj.lon - wgs.lon)
 }
 
+/// GCJ &rarr; BD
 public func gcjBd(_ gcj: Coords) -> Coords {
     let y = gcj.lat
     let x = gcj.lon
@@ -145,6 +148,7 @@ public func gcjBd(_ gcj: Coords) -> Coords {
                   r * cos(theta) + PRCoords.bdDLon)
 }
 
+/// BD &rarr; GCJ (fast)
 public func bdGcj(_ bd: Coords) -> Coords {
     let x = bd.lon - PRCoords.bdDLon
     let y = bd.lat - PRCoords.bdDLat
@@ -155,10 +159,12 @@ public func bdGcj(_ bd: Coords) -> Coords {
     return Coords(r * sin(theta), r * cos(theta))
 }
 
+/// BD &rarr; WGS (fast)
 public func bdWgs(_ bd: Coords, checkChina: Bool = true) -> Coords {
     return gcjWgs(bdGcj(bd), checkChina: checkChina)
 }
 
+/// WGS &rarr; BD
 public func wgsBd(_ wgs: Coords, checkChina: Bool = true) -> Coords {
     return gcjBd(wgsGcj(wgs, checkChina: checkChina))
 }
@@ -179,15 +185,18 @@ internal func refined(_ bad: Coords,
     return wgs
 }
 
+/// GCJ &rarr; WGS (refined)
 public func gcjWgsBored(_ gcj: Coords) -> Coords {
     return refined(gcj, forward: { wgsGcj($0, checkChina: false) },
                    reverse: { gcjWgs($0) })
 }
 
+/// BD &rarr; GCJ (refined)
 public func bdGcjBored(_ bd: Coords) -> Coords {
     return refined(bd, forward: { gcjBd($0) }, reverse: { bdGcj($0) })
 }
 
+/// BD &rarr; WGS (refined)
 public func bdWgsBored(_ bd: Coords) -> Coords {
     return refined(bd, forward: { wgsBd($0, checkChina: false) },
                    reverse: { bdWgs($0) })
