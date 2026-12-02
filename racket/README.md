@@ -11,3 +11,17 @@ This directory is the Typed Racket port, packaged as the `prcoords` collection:
 
 The full README, the other language ports and the test vectors live in the
 repository: https://github.com/Artoria2e5/PRCoords
+
+## Release procedure
+
+Due to https://github.com/racket/racket/issues/5701 we currently have to make a
+special branch for each release.
+At a commit, perform:
+
+```bash
+OLD_BRANCH=$(git rev-parse racket)
+CURR_TREE=$(git rev-parse HEAD:racket)
+NEW_BRANCH=$(git commit-tree -m "$(git describe)" -p "$OLD_BRANCH" "$CURR_TREE")
+git branch -f racket "$NEW_BRANCH"
+git push origin racket --force
+```

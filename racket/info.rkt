@@ -6,10 +6,10 @@
 ;; in rackunit-typed.
 (define collection "prcoords")
 (define deps '("base" "typed-racket-lib"))
-(define build-deps '("scribble-lib" "racket-doc"))
-(define test-deps '("rackunit-typed"))
+(define build-deps '("scribble-lib" "racket-doc" "rackunit-typed"))
 (define scribblings '(("prcoords.scrbl" ())))
 (define pkg-desc "GCJ-02 and BD-09 coordinate obfuscation from and to WGS-84")
 (define pkg-authors '("Mingye Wang <arthur200126@gmail.com>"))
-(define version "1.2.0")
+; x.y.z.w where w != 0 -- see (valid-version? v)
+(define version "1.2.1.1")
 (define license '(CC0-1.0 OR GPL-3.0-or-later))
