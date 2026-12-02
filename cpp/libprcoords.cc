@@ -42,6 +42,8 @@ using std::fabs;
 
 using badmath::sinpi;
 using badmath::cospi;
+using badmath::sinpi_aux;
+using badmath::cospi_aux;
 
 /// Krasovsky 1940 ellipsoid
 /// @const
@@ -95,14 +97,11 @@ PRCoords prcoords_wgs_gcj(PRCoords wgs) {
 			+ 15 * sinpi(x / 12) + 30 * sinpi(x / 30)
 		) * 20 / 3;
 
-	// NOTE: badmath's sinpi is a minimax fit good to ~5e-8, which is
-	// about 1e-9 deg (0.1 mm) on the result. For IEEE sin, use
-	// PRCOORDS_NO_BADMATH.
 	PRCOORDS_NUM radLat = wgs.lat / 180;
-	PRCOORDS_NUM magic = 1 - GCJ_EE * pow(sinpi(radLat), 2); // just a common expr
+	PRCOORDS_NUM magic = 1 - GCJ_EE * pow(sinpi_aux(radLat), 2); // just a common expr
 
 	PRCOORDS_NUM lat_deg_arclen = (PRC_PI / 180) * (GCJ_A * (1 - GCJ_EE)) / pow(magic, 1.5);
-	PRCOORDS_NUM lon_deg_arclen = (PRC_PI / 180) * (GCJ_A * cospi(radLat) / sqrt(magic));
+	PRCOORDS_NUM lon_deg_arclen = (PRC_PI / 180) * (GCJ_A * cospi_aux(radLat) / sqrt(magic));
 	
 	return PRCoords{
 		wgs.lat + (dLat_m / lat_deg_arclen),
@@ -120,8 +119,8 @@ PRCoords prcoords_gcj_bd(PRCoords gcj) {
 	PRCOORDS_NUM x = gcj.lon;
 	PRCOORDS_NUM y = gcj.lat;
 	
-	PRCOORDS_NUM r = sqrt(x * x + y * y) + 0.00002 * sinpi(y * 3000 / 180);
-	PRCOORDS_NUM t = atan2(y, x) + 0.000003 * cospi(x * 3000 / 180);
+	PRCOORDS_NUM r = sqrt(x * x + y * y) + 0.00002 * sinpi_aux(y * 3000 / 180);
+	PRCOORDS_NUM t = atan2(y, x) + 0.000003 * cospi_aux(x * 3000 / 180);
 	
 	return PRCoords{
 		r * sin(t) + BD_DLAT,
@@ -134,8 +133,8 @@ PRCoords prcoords_bd_gcj(PRCoords bd) {
 	PRCOORDS_NUM x = bd.lon - BD_DLON;
 	PRCOORDS_NUM y = bd.lat - BD_DLAT;
 	
-	PRCOORDS_NUM r = sqrt(x * x + y * y) - 0.00002 * sinpi(y * 3000 / 180);
-	PRCOORDS_NUM t = atan2(y, x) - 0.000003 * cospi(x * 3000 / 180);
+	PRCOORDS_NUM r = sqrt(x * x + y * y) - 0.00002 * sinpi_aux(y * 3000 / 180);
+	PRCOORDS_NUM t = atan2(y, x) - 0.000003 * cospi_aux(x * 3000 / 180);
 	
 	return PRCoords{
 		r * sin(t),

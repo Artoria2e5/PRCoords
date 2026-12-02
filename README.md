@@ -175,7 +175,7 @@ Yes. The original GCJ-02 (in "EMQ") has a pseudo-random component that adds up t
 
 A few corner-cutting options may be enabled in the C++ implementation. These include:
 * `PRCOORDS_NUM` may be redefined from `double` to `float` for a 32-bit float implementation.
-* `PRCOORDS_APPROX` may be defined to enable a fast approximation of the `sin(x*pi)` function due to devmaster user Nick. See [cpp/badmath.hh](https://github.com/Artoria2e5/PRCoords/blob/master/cpp/badmath.hh) and [cpp/bench_out](https://github.com/Artoria2e5/PRCoords/tree/master/cpp/bench_out).
+* `PRCOORDS_SINPI=d3` (or `d2`, `nick`, `std`) picks the distortion-sum approximation; `PRCOORDS_BADMATH_AUX` extends it to arclen and BD-09 (the Makefile defines it).  `PRCOORDS_NO_BADMATH` forces `std`.  See [cpp/badmath.hh](https://github.com/Artoria2e5/PRCoords/blob/master/cpp/badmath.hh).
 
 Physical PRCoords
 -----------------

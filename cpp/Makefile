@@ -1,4 +1,4 @@
-CXXFLAGS = -O3 -funsafe-math-optimizations -fno-math-errno -std=c++0x -Wall -Wextra -fvisibility=hidden -fvisibility-inlines-hidden -DNDEBUG $(XCXXFLAGS)
+CXXFLAGS = -O3 -funsafe-math-optimizations -fno-math-errno -std=c++0x -Wall -Wextra -fvisibility=hidden -fvisibility-inlines-hidden -DNDEBUG -DPRCOORDS_BADMATH_AUX $(XCXXFLAGS)
 
 # "Cross compile" shite. In other words MinGW.
 # TARGET is Triplet PLUS THE HYPHEN!

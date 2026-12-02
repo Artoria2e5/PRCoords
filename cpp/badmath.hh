@@ -72,8 +72,8 @@ namespace badmath {
         // TODO: when C++ eventually gets C23 sinpi(), add an ifdef here
         return std::sin(x * PRC_PI);
     }
-    // Choose the variant with -DPRCOORDS_SINPI=d3 (or nick, d2, std).
-    // -DPRCOORDS_NO_BADMATH still forces std.
+    // Choose the distortion-sum variant with -DPRCOORDS_SINPI=d3 (or nick,
+    // d2, std).  -DPRCOORDS_NO_BADMATH still forces std.
 #ifndef PRCOORDS_SINPI
 #ifdef PRCOORDS_NO_BADMATH
 #define PRCOORDS_SINPI std
@@ -91,5 +91,19 @@ namespace badmath {
     template<typename T>
     inline T cospi(T x) {
         return sinpi(x + 0.5);
+    }
+
+    // Aux pair for arclen and BD; std unless PRCOORDS_BADMATH_AUX.
+    template<typename T>
+    inline T sinpi_aux(T x) {
+#ifdef PRCOORDS_BADMATH_AUX
+        return sinpi(x);
+#else
+        return sinpi_std(x);
+#endif
+    }
+    template<typename T>
+    inline T cospi_aux(T x) {
+        return sinpi_aux(x + 0.5);
     }
 }

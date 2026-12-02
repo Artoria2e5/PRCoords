@@ -85,6 +85,21 @@ internal func cosPi(_ x: Double) -> Double {
     return sinPi(x + 0.5)
 }
 
+/// Aux pair for BD-09; fast unless `PRCOORDS_NO_BADMATH_AUX`.
+@inline(__always)
+internal func sinPiAux(_ x: Double) -> Double {
+#if PRCOORDS_NO_BADMATH_AUX
+    return sin(x * Double.pi)
+#else
+    return sinPi(x)
+#endif
+}
+
+@inline(__always)
+internal func cosPiAux(_ x: Double) -> Double {
+    return sinPiAux(x + 0.5)
+}
+
 public func inChina(_ p: Coords) -> Bool {
     return 0.8293 <= p.lat && p.lat <= 55.8271
         && 72.004 <= p.lon && p.lon <= 137.8347
@@ -141,8 +156,8 @@ public func gcjBd(_ gcj: Coords) -> Coords {
     let y = gcj.lat
     let x = gcj.lon
 
-    let r = (x * x + y * y).squareRoot() + 0.00002 * sinPi(y * 3000 / 180)
-    let theta = atan2(y, x) + 0.000003 * cosPi(x * 3000 / 180)
+    let r = (x * x + y * y).squareRoot() + 0.00002 * sinPiAux(y * 3000 / 180)
+    let theta = atan2(y, x) + 0.000003 * cosPiAux(x * 3000 / 180)
 
     return Coords(r * sin(theta) + PRCoords.bdDLat,
                   r * cos(theta) + PRCoords.bdDLon)
@@ -153,8 +168,8 @@ public func bdGcj(_ bd: Coords) -> Coords {
     let x = bd.lon - PRCoords.bdDLon
     let y = bd.lat - PRCoords.bdDLat
 
-    let r = (x * x + y * y).squareRoot() - 0.00002 * sinPi(y * 3000 / 180)
-    let theta = atan2(y, x) - 0.000003 * cosPi(x * 3000 / 180)
+    let r = (x * x + y * y).squareRoot() - 0.00002 * sinPiAux(y * 3000 / 180)
+    let theta = atan2(y, x) - 0.000003 * cosPiAux(x * 3000 / 180)
 
     return Coords(r * sin(theta), r * cos(theta))
 }

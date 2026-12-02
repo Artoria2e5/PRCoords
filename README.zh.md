@@ -142,7 +142,7 @@ PROJCS["Baidu 2009, Pseudo-Mercator",
 
 C++ 实现里可以打开几个偷工减料的选项：
 * 把 `PRCOORDS_NUM` 从 `double` 改成 `float`，得到 32 位浮点实现。
-* 定义 `PRCOORDS_APPROX` 可启用 devmaster 用户 Nick 的 `sin(x*pi)` 快速近似。见 [cpp/badmath.hh](cpp/badmath.hh) 和 [cpp/bench_out](cpp/bench_out)。
+* 可用 `PRCOORDS_SINPI=d3`（或 `d2`、`nick`、`std`）选择偏差多项式近似；`PRCOORDS_BADMATH_AUX` 让弧长和 BD-09 也用它（Makefile 默认定义），`PRCOORDS_NO_BADMATH` 强制标准库。见 [cpp/badmath.hh](cpp/badmath.hh)。
 
 实体版 PRCoords
 ---------------
