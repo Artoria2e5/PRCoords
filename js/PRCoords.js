@@ -187,7 +187,7 @@ function __bored__(fwd, rev) {
 		var diff = {lat: Infinity, lon: Infinity}
 
 		var i = 0
-		while (Math.max(Math.abs(diff.lat), Math.abs(diff.lon)) > PRC_EPS && i++ < 10) {
+		while (Math.abs(diff.lat) + Math.abs(diff.lon) > PRC_EPS && i++ < 10) {
 			diff = _coord_diff(fwd(curr, checkChina), heck)
 			curr = _coord_diff(curr, diff)
 		}

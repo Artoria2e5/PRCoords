@@ -84,9 +84,7 @@
 (: dcoord-abs (-> latlon latlon Flonum))
 (define (dcoord-abs a b)
   (let ([d (dcoord a b)])
-    (if (> (abs (latlon-lat d)) (abs (latlon-lon d)))
-        (abs (latlon-lat d))
-        (abs (latlon-lon d)))))
+    (+ (abs (latlon-lat d)) (abs (latlon-lon d)))))
 
 (: hav (-> Flonum Flonum))
 (define (hav theta)

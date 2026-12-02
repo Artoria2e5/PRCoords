@@ -297,8 +297,8 @@ class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="c
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>bdWgsNC <span class="ot">=</span> gcjWgsNC <span class="op">.</span> bdGcjNC</span></code></pre></div>
 <h2 id="the-bored-fixed-point">The “bored” fixed point</h2>
 <p>The single-step inverse is close, but not close enough for archival
-work. The Caijun 2014 method takes the rough inverse as a guess and
-repeatedly applies</p>
+work. The caller supplies that rough inverse as the initial guess, and
+the Caijun 2014 method repeatedly applies</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo>←</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">fwd</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="monospace">𝚐</mi><mi mathvariant="monospace">𝚞</mi><mi mathvariant="monospace">𝚎</mi><mi mathvariant="monospace">𝚜</mi><mi mathvariant="monospace">𝚜</mi></mrow><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="monospace">𝚋</mi><mi mathvariant="monospace">𝚊</mi><mi mathvariant="monospace">𝚍</mi></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \mathtt{guess} \leftarrow \mathtt{guess} -
 (\operatorname{fwd}(\mathtt{guess}) - \mathtt{bad}).
@@ -311,8 +311,8 @@ contains noise from a linear-congruential pseudo-random generator, and
 Baidu’s API appears to do something similar, so there is no point
 chasing the last bit.</p>
 <div class="sourceCode" id="cb13"><pre
-class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>bored fwd rev bad <span class="ot">=</span> go (rev bad) (<span class="dt">PCoords</span> inf inf) (<span class="dv">0</span><span class="ot"> ::</span> <span class="dt">Int</span>)</span>
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>bored fwd guess bad <span class="ot">=</span> go guess (<span class="dt">PCoords</span> inf inf) (<span class="dv">0</span><span class="ot"> ::</span> <span class="dt">Int</span>)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    go wgs diff i</span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> i <span class="op">&gt;=</span> <span class="dv">10</span> <span class="ot">=</span> wgs</span>
@@ -320,21 +320,21 @@ class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="c
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> go (wgs <span class="op">-</span> d) d (i <span class="op">+</span> <span class="dv">1</span>)</span>
 <span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="kw">where</span></span>
 <span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        d <span class="ot">=</span> fwd wgs <span class="op">-</span> bad</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    magnitude (<span class="dt">PCoords</span> la lo) <span class="ot">=</span> <span class="fu">sqrt</span> (la <span class="op">*</span> la <span class="op">+</span> lo <span class="op">*</span> lo)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    magnitude (<span class="dt">PCoords</span> la lo) <span class="ot">=</span> <span class="fu">abs</span> la <span class="op">+</span> <span class="fu">abs</span> lo</span>
 <span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>gcjWgsBored <span class="ot">=</span> bored wgsGcjNC gcjWgs</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>gcjWgsBored bad <span class="ot">=</span> bored wgsGcjNC (gcjWgs bad) bad</span>
 <span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcjBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>bdGcjBored <span class="ot">=</span> bored gcjBdNC bdGcj</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>bdGcjBored bad <span class="ot">=</span> bored gcjBdNC (bdGcj bad) bad</span>
 <span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>bdWgsBored <span class="ot">=</span> bored wgsBdNC bdWgs</span></code></pre></div>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>bdWgsBored bad <span class="ot">=</span> bored wgsBdNC (bdWgs bad) bad</span></code></pre></div>
 <p>Usually three rounds are enough, so a fixed-count variant skips the
 convergence test:</p>
 <div class="sourceCode" id="cb14"><pre
-class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored3 ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>bored3 fwd rev bad <span class="ot">=</span> go (<span class="dv">3</span><span class="ot"> ::</span> <span class="dt">Int</span>) (rev bad)</span>
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored3 ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>bored3 fwd guess bad <span class="ot">=</span> go (<span class="dv">3</span><span class="ot"> ::</span> <span class="dt">Int</span>) guess</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    go <span class="dv">0</span> p <span class="ot">=</span> p</span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    go n p <span class="ot">=</span> go (n <span class="op">-</span> <span class="dv">1</span>) (p <span class="op">-</span> (fwd p <span class="op">-</span> bad))</span></code></pre></div>

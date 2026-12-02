@@ -12,7 +12,7 @@ end
 
 Base.:+(a::Coords, b::Coords) = Coords(a.lat + b.lat, a.lon + b.lon)
 Base.:-(a::Coords, b::Coords) = Coords(a.lat - b.lat, a.lon - b.lon)
-Base.abs(p::Coords) = sqrt(p.lat * p.lat + p.lon * p.lon)
+Base.abs(p::Coords) = abs(p.lat) + abs(p.lon)
 Base.show(io::IO, p::Coords) = print(io, "Coords(", p.lat, ", ", p.lon, ")")
 
 const GCJ_A = 6378245.0

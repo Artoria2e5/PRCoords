@@ -21,7 +21,7 @@ function fun = caijun_precise (fwd, rev, o, tol, maxn)
     d = c - o;
 
     for i = 1:maxn
-      if (all (max (abs (d), [], 2) <= tol))
+      if (all (sum (abs (d), 2) <= tol))
         break;
       end
       d = fwd (c) - o;

@@ -123,7 +123,7 @@ local function bored(fwd, rev)
         local diff_lat, diff_lon = math.huge, math.huge
         local i = 0
 
-        while i < 10 and sqrt(diff_lat * diff_lat + diff_lon * diff_lon) >
+        while i < 10 and abs(diff_lat) + abs(diff_lon) >
             PRCoords.PRC_EPS do
             local tlat, tlon = fwd(wlat, wlon, false)
             diff_lat, diff_lon = tlat - bad_lat, tlon - bad_lon

@@ -105,7 +105,7 @@ bored <- function(fwd, rev) {
     out <- rev(lat, lon, check_china)
     diff <- c(Inf, Inf)
     for (i in 1:10) {
-      if (sqrt(sum(diff * diff)) <= PRC_EPS) break
+      if (sum(abs(diff)) <= PRC_EPS) break
       diff <- fwd(out[, 1], out[, 2]) - bad
       out <- out - diff
     }

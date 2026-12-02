@@ -237,7 +237,7 @@ something similar, so there is no point chasing the last bit.
 >       | otherwise = go (wgs - d) d (i + 1)
 >       where
 >         d = fwd wgs - bad
->     magnitude (PCoords la lo) = sqrt (la * la + lo * lo)
+>     magnitude (PCoords la lo) = abs la + abs lo
 >
 > gcjWgsBored :: PCoords -> PCoords
 > gcjWgsBored bad = bored wgsGcjNC (gcjWgs bad) bad

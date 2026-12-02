@@ -37,10 +37,8 @@ func (p Coords) Less(q Coords) bool {
 	return p.Lat < q.Lat || (p.Lat == q.Lat && p.Lon < q.Lon)
 }
 
-// Abs returns the Euclidean norm of the pair, for deviation checks. The
-// coordinates are degree-sized, so a plain sqrt is safe and cheaper than
-// math.Hypot's overflow-scaled path.
-func (p Coords) Abs() float64 { return math.Sqrt(p.Lat*p.Lat + p.Lon*p.Lon) }
+// Abs returns the Manhattan norm of the pair, the residual norm used by bored.
+func (p Coords) Abs() float64 { return math.Abs(p.Lat) + math.Abs(p.Lon) }
 
 const (
 	gcjA   = 6378245.0              // Krasovsky 1940 ellipsoid

@@ -76,7 +76,7 @@ BEGIN
   wgs = gcj_wgs(gcj);
   LOOP
     diff := (wgs - old);
-    IF i < MAXITER AND (abs(diff[0]) > PRC_EPS OR abs(diff[1]) > PRC_EPS) THEN
+    IF i < MAXITER AND (abs(diff[0]) + abs(diff[1]) > PRC_EPS) THEN
       old := wgs;
       wgs := wgs - (wgs_gcj(wgs) - gcj);
       i := i + 1;

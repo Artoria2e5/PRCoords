@@ -31,9 +31,9 @@ public struct Coords: Hashable, Comparable, AdditiveArithmetic, Sendable, Custom
         return Coords(a.lat - b.lat, a.lon - b.lon)
     }
 
-    /// Euclidean norm, for deviation checks.
+    /// Manhattan norm, the residual norm used by the refinement loop.
     public var magnitude: Double {
-        return (lat * lat + lon * lon).squareRoot()
+        return abs(lat) + abs(lon)
     }
 
     /// Haversine distance, fine over short distances.

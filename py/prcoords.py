@@ -70,7 +70,7 @@ class Coords(collections.namedtuple('Coords', 'lat lon')):
         return Coords(self.lat - other.lat, self.lon - other.lon)
 
     def __abs__(self):
-        return sqrt(self.lat * self.lat + self.lon * self.lon)
+        return abs(self.lat) + abs(self.lon)
 
     def distance(self, other):
         '''
