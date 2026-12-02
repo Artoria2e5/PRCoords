@@ -15,9 +15,10 @@
 (provide latlon latlon? latlon-lat latlon-lon
          latlon-compare latlon<? latlon>?
          in-china?
-         wgs-gcj wgs-gcj* gcj-wgs gcj-wgs*
-         gcj-bd bd-gcj wgs-bd wgs-bd* bd-wgs bd-wgs*
+         wgs-gcj gcj-wgs
+         gcj-bd bd-gcj wgs-bd bd-wgs
          gcj-wgs-bored bd-gcj-bored bd-wgs-bored
+         bored3
          dcoord dcoord-abs dist)
 
 ;; A point in degrees.
@@ -109,15 +110,24 @@
   (and (<= 0.8293 (latlon-lat c) 55.8271)
        (<= 72.004 (latlon-lon c) 137.8347)))
 
-(: with-china-check (-> (-> latlon latlon) latlon latlon))
-(define (with-china-check f p)
-  (if (in-china? p) (f p) p))
+(: with-china-check (-> (-> latlon latlon) latlon Boolean latlon))
+(define (with-china-check f p check-china?)
+  (if (and check-china? (not (in-china? p))) p (f p)))
 
-(: wgs-gcj* (-> latlon Boolean latlon))
-(define (wgs-gcj* wgs check-china?)
-  (cond
-    [(and check-china? (not (in-china? wgs))) wgs]
-    [else
+;; Bored factories have two point arguments; the second argument here is the
+;; bad input, which is the one the China check belongs on.
+(: with-china-check-b (-> (-> (-> latlon latlon) latlon latlon latlon)
+                          (-> (-> latlon latlon) latlon latlon Boolean latlon)))
+(define (with-china-check-b bored)
+  (lambda (fwd guess bad check-china?)
+    (if (and check-china? (not (in-china? bad)))
+        bad
+        (bored fwd guess bad))))
+
+(: wgs-gcj (-> latlon [#:check-china? Boolean] latlon))
+(define (wgs-gcj wgs #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([wgs : latlon])
      (let* ([lat (latlon-lat wgs)]
             [lon (latlon-lon wgs)]
             [x (- lon 105.0)]
@@ -152,71 +162,66 @@
                             (* magic (flsqrt magic))))]
             [arclon (d2r (/ (* gcj-a (flcos rlat)) (flsqrt magic)))])
        (latlon (+ lat (/ dlat-m arclat))
-               (+ lon (/ dlon-m arclon))))]))
+               (+ lon (/ dlon-m arclon)))))
+   wgs check-china?))
 
-(: wgs-gcj (-> latlon latlon))
-(define (wgs-gcj wgs) (wgs-gcj* wgs #t))
+(: gcj-wgs (-> latlon [#:check-china? Boolean] latlon))
+(define (gcj-wgs gcj #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([gcj : latlon])
+     (dcoord gcj (dcoord (wgs-gcj gcj) gcj)))
+   gcj check-china?))
 
-(: gcj-wgs* (-> latlon Boolean latlon))
-(define (gcj-wgs* gcj check-china?)
-  (dcoord gcj (dcoord (wgs-gcj* gcj check-china?) gcj)))
+(: gcj-bd (-> latlon [#:check-china? Boolean] latlon))
+(define (gcj-bd gcj #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([gcj : latlon])
+     (let* ([y (latlon-lat gcj)]
+            [x (latlon-lon gcj)]
+            [r (+ (flsqrt (+ (* x x) (* y y)))
+                  (* 0.00002 (flsinpi (/ (* y 3000.0) 180.0))))]
+            [theta (+ (flatan2 y x)
+                      (* 0.000003 (flcospi (/ (* x 3000.0) 180.0))))])
+       (latlon (+ (* r (flsin theta)) bd-dlat)
+               (+ (* r (flcos theta)) bd-dlon))))
+   gcj check-china?))
 
-(: gcj-wgs (-> latlon latlon))
-(define (gcj-wgs gcj) (gcj-wgs* gcj #t))
+(: bd-gcj (-> latlon [#:check-china? Boolean] latlon))
+(define (bd-gcj bd #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([bd : latlon])
+     (let* ([x (- (latlon-lon bd) bd-dlon)]
+            [y (- (latlon-lat bd) bd-dlat)]
+            [r (- (flsqrt (+ (* x x) (* y y)))
+                  (* 0.00002 (flsinpi (/ (* y 3000.0) 180.0))))]
+            [theta (- (flatan2 y x)
+                      (* 0.000003 (flcospi (/ (* x 3000.0) 180.0))))])
+       (latlon (* r (flsin theta))
+               (* r (flcos theta)))))
+   bd check-china?))
 
-(: gcj-bd-nc (-> latlon latlon))
-(define (gcj-bd-nc gcj)
-  (let* ([y (latlon-lat gcj)]
-         [x (latlon-lon gcj)]
-         [r (+ (flsqrt (+ (* x x) (* y y)))
-               (* 0.00002 (flsinpi (/ (* y 3000.0) 180.0))))]
-         [theta (+ (flatan2 y x)
-                   (* 0.000003 (flcospi (/ (* x 3000.0) 180.0))))])
-    (latlon (+ (* r (flsin theta)) bd-dlat)
-            (+ (* r (flcos theta)) bd-dlon))))
+(: wgs-bd (-> latlon [#:check-china? Boolean] latlon))
+(define (wgs-bd wgs #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([wgs : latlon])
+     (gcj-bd (wgs-gcj wgs)))
+   wgs check-china?))
 
-(: gcj-bd (-> latlon latlon))
-(define (gcj-bd gcj) (with-china-check gcj-bd-nc gcj))
-
-(: bd-gcj-nc (-> latlon latlon))
-(define (bd-gcj-nc bd)
-  (let* ([x (- (latlon-lon bd) bd-dlon)]
-         [y (- (latlon-lat bd) bd-dlat)]
-         [r (- (flsqrt (+ (* x x) (* y y)))
-               (* 0.00002 (flsinpi (/ (* y 3000.0) 180.0))))]
-         [theta (- (flatan2 y x)
-                   (* 0.000003 (flcospi (/ (* x 3000.0) 180.0))))])
-    (latlon (* r (flsin theta))
-            (* r (flcos theta)))))
-
-(: bd-gcj (-> latlon latlon))
-(define (bd-gcj bd) (with-china-check bd-gcj-nc bd))
-
-(: wgs-bd* (-> latlon Boolean latlon))
-(define (wgs-bd* wgs check-china?)
-  (if (and check-china? (not (in-china? wgs)))
-      wgs
-      (gcj-bd-nc (wgs-gcj* wgs #f))))
-
-(: wgs-bd (-> latlon latlon))
-(define (wgs-bd wgs) (wgs-bd* wgs #t))
-
-(: bd-wgs* (-> latlon Boolean latlon))
-(define (bd-wgs* bd check-china?)
-  (if (and check-china? (not (in-china? bd)))
-      bd
-      (gcj-wgs* (bd-gcj-nc bd) #f)))
-
-(: bd-wgs (-> latlon latlon))
-(define (bd-wgs bd) (bd-wgs* bd #t))
+(: bd-wgs (-> latlon [#:check-china? Boolean] latlon))
+(define (bd-wgs bd #:check-china? [check-china? #f])
+  (with-china-check
+   (lambda ([bd : latlon])
+     (gcj-wgs (bd-gcj bd)))
+   bd check-china?))
 
 ;; Caijun 2014: nudge the rough inverse until the forward image lands back on
-;; the input, ten rounds or 1e-5 deg.
-(: bored (-> (-> latlon latlon) (-> latlon latlon) latlon latlon))
-(define (bored fwd rev bad)
-  (if (not (in-china? bad))
-      bad
-      (let loop ([wgs (rev bad)]
+;; the input, ten rounds or 1e-5 deg.  with-china-check-b adds the flag and
+;; checks the bad input once, outside the loop.
+(: bored (-> (-> latlon latlon) latlon latlon [#:check-china? Boolean] latlon))
+(define (bored fwd guess bad #:check-china? [check-china? #f])
+  ((with-china-check-b
+    (lambda (fwd guess bad)
+      (let loop ([wgs guess]
                  [diff (latlon +inf.0 +inf.0)]
                  [i 0])
         (cond
@@ -224,22 +229,30 @@
           [else
            (let ([d (dcoord (fwd wgs) bad)])
              (loop (dcoord wgs d) d (+ i 1)))]))))
+   fwd guess bad check-china?))
 
-(: gcj-wgs-bored (-> latlon latlon))
-(define (gcj-wgs-bored gcj)
-  (bored (lambda ([w : latlon]) (wgs-gcj* w #f))
-         (lambda ([g : latlon]) (gcj-wgs* g #f))
-         gcj))
+;; Three fixed rounds are usually enough; no convergence test, same shape.
+(: bored3 (-> (-> latlon latlon) latlon latlon [#:check-china? Boolean] latlon))
+(define (bored3 fwd guess bad #:check-china? [check-china? #f])
+  ((with-china-check-b
+    (lambda (fwd guess bad)
+      (let loop ([n 3] [p guess])
+        (if (zero? n)
+            p
+            (loop (sub1 n) (dcoord p (dcoord (fwd p) bad)))))))
+   fwd guess bad check-china?))
 
-(: bd-gcj-bored (-> latlon latlon))
-(define (bd-gcj-bored bd)
-  (bored gcj-bd-nc bd-gcj-nc bd))
+(: gcj-wgs-bored (-> latlon [#:check-china? Boolean] latlon))
+(define (gcj-wgs-bored bad #:check-china? [check-china? #f])
+  (bored wgs-gcj (gcj-wgs bad) bad #:check-china? check-china?))
 
-(: bd-wgs-bored (-> latlon latlon))
-(define (bd-wgs-bored bd)
-  (bored (lambda ([w : latlon]) (wgs-bd* w #f))
-         (lambda ([b : latlon]) (bd-wgs* b #f))
-         bd))
+(: bd-gcj-bored (-> latlon [#:check-china? Boolean] latlon))
+(define (bd-gcj-bored bad #:check-china? [check-china? #f])
+  (bored gcj-bd (bd-gcj bad) bad #:check-china? check-china?))
+
+(: bd-wgs-bored (-> latlon [#:check-china? Boolean] latlon))
+(define (bd-wgs-bored bad #:check-china? [check-china? #f])
+  (bored wgs-bd (bd-wgs bad) bad #:check-china? check-china?))
 
 (module+ test
   (require typed/rackunit)
@@ -256,6 +269,21 @@
   (chk (bd-gcj a) 34.99370731767234 104.99361165598081)
   (chk (wgs-bd a) 35.00540366845696 105.00966682831948)
   (chk (bd-wgs a) 34.9946348980774 104.99035737281594)
+
+  ;; The optional keyword leaves outside points untouched when enabled; the
+  ;; default is checkless.
+  (define outside (latlon 48.8566 2.3522))
+  (check-not-equal? (latlon-lat (gcj-bd outside)) 48.8566)
+  (chk (gcj-bd outside #:check-china? #t) 48.8566 2.3522)
+  (chk (bd-gcj outside #:check-china? #t) 48.8566 2.3522)
+  (chk (gcj-wgs-bored outside #:check-china? #t) 48.8566 2.3522)
+  (chk (bd-gcj-bored outside #:check-china? #t) 48.8566 2.3522)
+  (chk (bd-wgs-bored outside #:check-china? #t) 48.8566 2.3522)
+  (chk (bored3 (lambda ([w : latlon]) (wgs-gcj w))
+               (gcj-wgs outside)
+               outside
+               #:check-china? #t)
+       48.8566 2.3522)
 
   (define b (latlon 30.0 120.0))
   (chk (wgs-gcj b) 29.997534331696095 120.00466044559735)

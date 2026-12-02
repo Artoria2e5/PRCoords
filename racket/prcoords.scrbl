@@ -14,9 +14,11 @@ the inverses.
 
 Coordinates are @racket[latlon] structs holding Flonums in degrees. The
 transforms are @racket[wgs-gcj], @racket[gcj-wgs], @racket[gcj-bd],
-@racket[bd-gcj], @racket[wgs-bd] and @racket[bd-wgs]; each has a @tt{*}
-variant that takes an explicit China check, and the @tt{-bored} procedures run
-ten rounds of the Caijun fixed-point refinement.
+@racket[bd-gcj], @racket[wgs-bd] and @racket[bd-wgs]; each takes an optional
+@tt{#:check-china?} keyword, off by default, which leaves points outside China
+untouched.  The @tt{-bored} procedures pass that keyword through, check China
+once up front when it is true, then run ten rounds of the Caijun fixed-point
+refinement; @racket[bored3] runs three fixed rounds.
 
 @defstruct[latlon ([lat Flonum] [lon Flonum])]{A point in degrees.}
 
