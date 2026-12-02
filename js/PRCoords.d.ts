@@ -15,9 +15,9 @@ export function distance(a: PRCoord, b: PRCoord): number
 export function gcj_wgs(c: PRCoord, checkChina?: boolean): PRCoord
 export function wgs_gcj(c: PRCoord, checkChina?: boolean): PRCoord
 export function wgs_gcj_bored(c: PRCoord, checkChina?: boolean): PRCoord
-export function gcj_bd(c: PRCoord, __dummy__?: boolean): PRCoord
-export function bd_gcj(c: PRCoord, __dummy__?: boolean): PRCoord
-export function bd_gcj_bored(c: PRCoord, __dummy__?: boolean): PRCoord
+export function gcj_bd(c: PRCoord, checkChina?: boolean): PRCoord
+export function bd_gcj(c: PRCoord, checkChina?: boolean): PRCoord
+export function bd_gcj_bored(c: PRCoord, checkChina?: boolean): PRCoord
 export function wgs_bd(c: PRCoord, checkChina?: boolean): PRCoord
 export function bd_wgs(c: PRCoord, checkChina?: boolean): PRCoord
 export function bd_wgs_bored(c: PRCoord, checkChina?: boolean): PRCoord
