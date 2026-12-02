@@ -21,19 +21,18 @@
 }
 \usage{
 wgs_gcj(lat, lon, check_china = TRUE)
-wgs_gcj_nc(lat, lon)
 gcj_wgs(lat, lon, check_china = TRUE)
-gcj_wgs_nc(lat, lon)
 gcj_bd(lat, lon, check_china = TRUE)
 bd_gcj(lat, lon, check_china = TRUE)
 wgs_bd(lat, lon, check_china = TRUE)
-wgs_bd_nc(lat, lon)
 bd_wgs(lat, lon, check_china = TRUE)
-bd_wgs_nc(lat, lon)
+
 gcj_wgs_bored(lat, lon, check_china = TRUE)
 bd_gcj_bored(lat, lon, check_china = TRUE)
 bd_wgs_bored(lat, lon, check_china = TRUE)
+
 in_china(lat, lon)
+
 distance(lat1, lon1, lat2, lon2)
 }
 \arguments{
@@ -45,16 +44,16 @@ distance(lat1, lon1, lat2, lon2)
 }
 \value{
   The transforms return a two-column matrix with columns \code{lat} and
-  \code{lon}.  \code{in_china} returns a logical vector.  \code{distance}
-  returns metres.
+  \code{lon}.
+  \code{in_china} returns a logical vector.
+  \code{distance} returns metres.
 }
 \details{
   GCJ-02 and BD-09 are the obfuscated coordinates used by Chinese maps.
   They are not EPSG coordinate reference systems, so these functions work on
   plain numeric coordinates and do not attach a CRS.
 
-  The \code{_nc} variants skip the China check.  The \code{_bored} variants
-  iterate the inverse to a fixed point.
+  The \code{_bored} variants iterate the inverse to a fixed point.
 }
 \examples{
 gcj_wgs(35.0055, 105.0033)
