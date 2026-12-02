@@ -51,14 +51,17 @@ gcj_wgs_nc(p::Coords) = p - (wgs_gcj_nc(p) - p)
 gcj_wgs(p::Coords; check_china::Bool = true) =
     check_china && !in_china(p) ? p : gcj_wgs_nc(p)
 
-function gcj_bd(p::Coords)
+function gcj_bd_nc(p::Coords)
     y, x = p.lat, p.lon
     r = sqrt(x * x + y * y) + 0.00002 * sinpi(y * 3000 / 180)
     theta = atan(y, x) + 0.000003 * cospi(x * 3000 / 180)
     Coords(r * sin(theta) + BD_DLAT, r * cos(theta) + BD_DLON)
 end
 
-function bd_gcj(p::Coords; check_china::Bool = true)
+gcj_bd(p::Coords; check_china::Bool = true) =
+    check_china && !in_china(p) ? p : gcj_bd_nc(p)
+
+function bd_gcj_nc(p::Coords)
     x = p.lon - BD_DLON
     y = p.lat - BD_DLAT
     r = sqrt(x * x + y * y) - 0.00002 * sinpi(y * 3000 / 180)
@@ -66,19 +69,25 @@ function bd_gcj(p::Coords; check_china::Bool = true)
     Coords(r * sin(theta), r * cos(theta))
 end
 
-wgs_bd_nc(p::Coords) = gcj_bd(wgs_gcj_nc(p))
+bd_gcj(p::Coords; check_china::Bool = true) =
+    check_china && !in_china(p) ? p : bd_gcj_nc(p)
+
+wgs_bd_nc(p::Coords) = gcj_bd_nc(wgs_gcj_nc(p))
 
 wgs_bd(p::Coords; check_china::Bool = true) =
     check_china && !in_china(p) ? p : wgs_bd_nc(p)
 
-bd_wgs_nc(p::Coords) = gcj_wgs_nc(bd_gcj(p))
+bd_wgs_nc(p::Coords) = gcj_wgs_nc(bd_gcj_nc(p))
 
 bd_wgs(p::Coords; check_china::Bool = true) =
     check_china && !in_china(p) ? p : bd_wgs_nc(p)
 
 function bored(fwd, rev)
     function (p::Coords; check_china::Bool = true)
-        out = rev(p; check_china)
+        if check_china && !in_china(p)
+            return p
+        end
+        out = rev(p)
         diff = Coords(Inf, Inf)
         for _ in 1:10
             abs(diff) <= PRC_EPS && break
@@ -89,9 +98,9 @@ function bored(fwd, rev)
     end
 end
 
-const gcj_wgs_bored = bored(wgs_gcj_nc, gcj_wgs)
-const bd_gcj_bored = bored(gcj_bd, bd_gcj)
-const bd_wgs_bored = bored(wgs_bd_nc, bd_wgs)
+const gcj_wgs_bored = bored(wgs_gcj_nc, gcj_wgs_nc)
+const bd_gcj_bored = bored(gcj_bd_nc, bd_gcj_nc)
+const bd_wgs_bored = bored(wgs_bd_nc, bd_wgs_nc)
 
 function distance(p::Coords, q::Coords)
     hav(d) = sinpi(d / 360)^2

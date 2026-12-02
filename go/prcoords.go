@@ -108,16 +108,31 @@ func GcjWgs(g Coords) Coords {
 // GcjWgsNC is GcjWgs without the China check.
 func GcjWgsNC(g Coords) Coords { return g.Sub(WgsGcjNC(g).Sub(g)) }
 
-// GcjBd converts GCJ-02 to BD-09.
+// GcjBd converts GCJ-02 to BD-09, leaving points outside China alone.
 func GcjBd(g Coords) Coords {
+	if !InChina(g) {
+		return g
+	}
+	return gcjBdNC(g)
+}
+
+func gcjBdNC(g Coords) Coords {
 	x, y := g.Lon, g.Lat
 	r := math.Sqrt(x*x+y*y) + 0.00002*sinPi(y*3000/180)
 	theta := math.Atan2(y, x) + 0.000003*cosPi(x*3000/180)
 	return Coords{r*math.Sin(theta) + bdDLat, r*math.Cos(theta) + bdDLon}
 }
 
-// BdGcj converts BD-09 to GCJ-02 in one step.
+// BdGcj converts BD-09 to GCJ-02 in one step, leaving points outside China
+// alone.
 func BdGcj(b Coords) Coords {
+	if !InChina(b) {
+		return b
+	}
+	return bdGcjNC(b)
+}
+
+func bdGcjNC(b Coords) Coords {
 	x := b.Lon - bdDLon
 	y := b.Lat - bdDLat
 	r := math.Sqrt(x*x+y*y) - 0.00002*sinPi(y*3000/180)
@@ -134,7 +149,7 @@ func WgsBd(p Coords) Coords {
 }
 
 // WgsBdNC is WgsBd without the China check.
-func WgsBdNC(p Coords) Coords { return GcjBd(WgsGcjNC(p)) }
+func WgsBdNC(p Coords) Coords { return gcjBdNC(WgsGcjNC(p)) }
 
 // BdWgs converts BD-09 to WGS-84, leaving points outside China alone.
 func BdWgs(b Coords) Coords {
@@ -145,12 +160,15 @@ func BdWgs(b Coords) Coords {
 }
 
 // BdWgsNC is BdWgs without the China check.
-func BdWgsNC(b Coords) Coords { return GcjWgsNC(BdGcj(b)) }
+func BdWgsNC(b Coords) Coords { return GcjWgsNC(bdGcjNC(b)) }
 
 // bored applies the Caijun 2014 refinement: nudge the rough inverse until the
 // forward image lands back on the input, ten rounds or 1e-5 degrees.
 func bored(fwd, rev func(Coords) Coords) func(Coords) Coords {
 	return func(bad Coords) Coords {
+		if !InChina(bad) {
+			return bad
+		}
 		wgs := rev(bad)
 		diff := Coords{math.Inf(1), math.Inf(1)}
 		for i := 0; i < 10 && diff.Abs() > prcEps; i++ {
@@ -162,9 +180,9 @@ func bored(fwd, rev func(Coords) Coords) func(Coords) Coords {
 }
 
 var (
-	gcjWgsBored = bored(WgsGcjNC, GcjWgs)
-	bdGcjBored  = bored(GcjBd, BdGcj)
-	bdWgsBored  = bored(WgsBdNC, BdWgs)
+	gcjWgsBored = bored(WgsGcjNC, GcjWgsNC)
+	bdGcjBored  = bored(gcjBdNC, bdGcjNC)
+	bdWgsBored  = bored(WgsBdNC, BdWgsNC)
 )
 
 // GcjWgsBored is GcjWgs with iterative refinement for better accuracy.

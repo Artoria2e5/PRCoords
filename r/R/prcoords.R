@@ -10,6 +10,16 @@ PRC_EPS <- 1e-5
 in_china <- function(lat, lon)
   lat >= 0.8293 & lat <= 55.8271 & lon >= 72.004 & lon <= 137.8347
 
+with_china_check <- function(f, lat, lon, check_china = TRUE) {
+  if (!check_china) {
+    return(f(lat, lon))
+  }
+  inside <- in_china(lat, lon)
+  out <- cbind(lat = lat, lon = lon)
+  if (any(inside)) out[inside, ] <- f(lat[inside], lon[inside])
+  out
+}
+
 wgs_gcj_nc <- function(lat, lon) {
   x <- lon - 105
   y <- lat - 35
@@ -29,13 +39,7 @@ wgs_gcj_nc <- function(lat, lon) {
 }
 
 wgs_gcj <- function(lat, lon, check_china = TRUE) {
-  out <- wgs_gcj_nc(lat, lon)
-  if (check_china) {
-    inside <- in_china(lat, lon)
-    out[!inside, 1] <- lat[!inside]
-    out[!inside, 2] <- lon[!inside]
-  }
-  out
+  with_china_check(wgs_gcj_nc, lat, lon, check_china)
 }
 
 gcj_wgs_nc <- function(lat, lon) {
@@ -44,16 +48,10 @@ gcj_wgs_nc <- function(lat, lon) {
 }
 
 gcj_wgs <- function(lat, lon, check_china = TRUE) {
-  out <- gcj_wgs_nc(lat, lon)
-  if (check_china) {
-    inside <- in_china(lat, lon)
-    out[!inside, 1] <- lat[!inside]
-    out[!inside, 2] <- lon[!inside]
-  }
-  out
+  with_china_check(gcj_wgs_nc, lat, lon, check_china)
 }
 
-gcj_bd <- function(lat, lon) {
+gcj_bd_nc <- function(lat, lon) {
   y <- lat
   x <- lon
   r <- sqrt(x * x + y * y) + 0.00002 * sinpi(y * 3000 / 180)
@@ -61,7 +59,11 @@ gcj_bd <- function(lat, lon) {
   cbind(lat = r * sin(theta) + BD_DLAT, lon = r * cos(theta) + BD_DLON)
 }
 
-bd_gcj <- function(lat, lon) {
+gcj_bd <- function(lat, lon, check_china = TRUE) {
+  with_china_check(gcj_bd_nc, lat, lon, check_china)
+}
+
+bd_gcj_nc <- function(lat, lon) {
   x <- lon - BD_DLON
   y <- lat - BD_DLAT
   r <- sqrt(x * x + y * y) - 0.00002 * sinpi(y * 3000 / 180)
@@ -69,40 +71,32 @@ bd_gcj <- function(lat, lon) {
   cbind(lat = r * sin(theta), lon = r * cos(theta))
 }
 
+bd_gcj <- function(lat, lon, check_china = TRUE) {
+  with_china_check(bd_gcj_nc, lat, lon, check_china)
+}
+
 wgs_bd_nc <- function(lat, lon) {
   g <- wgs_gcj_nc(lat, lon)
-  gcj_bd(g[, 1], g[, 2])
+  gcj_bd_nc(g[, 1], g[, 2])
 }
 
 wgs_bd <- function(lat, lon, check_china = TRUE) {
-  out <- wgs_bd_nc(lat, lon)
-  if (check_china) {
-    inside <- in_china(lat, lon)
-    out[!inside, 1] <- lat[!inside]
-    out[!inside, 2] <- lon[!inside]
-  }
-  out
+  with_china_check(wgs_bd_nc, lat, lon, check_china)
 }
 
 bd_wgs_nc <- function(lat, lon) {
-  g <- bd_gcj(lat, lon)
+  g <- bd_gcj_nc(lat, lon)
   gcj_wgs_nc(g[, 1], g[, 2])
 }
 
 bd_wgs <- function(lat, lon, check_china = TRUE) {
-  out <- bd_wgs_nc(lat, lon)
-  if (check_china) {
-    inside <- in_china(lat, lon)
-    out[!inside, 1] <- lat[!inside]
-    out[!inside, 2] <- lon[!inside]
-  }
-  out
+  with_china_check(bd_wgs_nc, lat, lon, check_china)
 }
 
-bored <- function(fwd, rev) {
-  function(lat, lon, check_china = TRUE) {
-    bad <- cbind(lat, lon)
-    out <- rev(lat, lon, check_china)
+bored_nc <- function(fwd, rev) {
+  function(lat, lon) {
+    bad <- cbind(lat = lat, lon = lon)
+    out <- rev(lat, lon)
     diff <- c(Inf, Inf)
     for (i in 1:10) {
       if (sum(abs(diff)) <= PRC_EPS) break
@@ -113,9 +107,16 @@ bored <- function(fwd, rev) {
   }
 }
 
-gcj_wgs_bored <- bored(wgs_gcj_nc, gcj_wgs)
-bd_gcj_bored <- bored(gcj_bd, function(lat, lon, check_china = TRUE) bd_gcj(lat, lon))
-bd_wgs_bored <- bored(wgs_bd_nc, bd_wgs)
+bored <- function(fwd, rev) {
+  f <- bored_nc(fwd, rev)
+  function(lat, lon, check_china = TRUE) {
+    with_china_check(f, lat, lon, check_china)
+  }
+}
+
+gcj_wgs_bored <- bored(wgs_gcj_nc, gcj_wgs_nc)
+bd_gcj_bored <- bored(gcj_bd_nc, bd_gcj_nc)
+bd_wgs_bored <- bored(wgs_bd_nc, bd_wgs_nc)
 
 distance <- function(lat1, lon1, lat2, lon2) {
   hav <- function(d) sinpi(d / 360)^2

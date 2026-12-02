@@ -131,7 +131,10 @@ public func wgsGcj(_ wgs: Coords, checkChina: Bool = true) -> Coords {
     if checkChina && !inChina(wgs) {
         return wgs
     }
+    return wgsGcjNC(wgs)
+}
 
+internal func wgsGcjNC(_ wgs: Coords) -> Coords {
     let (dLatM, dLonM) = deviationMeters(wgs)
     let radLat = wgs.lat * Double.pi / 180
     let magic = 1 - PRCoords.gcjEE * pow(sin(radLat), 2)
@@ -147,12 +150,26 @@ public func wgsGcj(_ wgs: Coords, checkChina: Bool = true) -> Coords {
 
 /// GCJ &rarr; WGS (fast)
 public func gcjWgs(_ gcj: Coords, checkChina: Bool = true) -> Coords {
-    let wgs = wgsGcj(gcj, checkChina: checkChina)
+    if checkChina && !inChina(gcj) {
+        return gcj
+    }
+    return gcjWgsNC(gcj)
+}
+
+internal func gcjWgsNC(_ gcj: Coords) -> Coords {
+    let wgs = wgsGcjNC(gcj)
     return Coords(2 * gcj.lat - wgs.lat, 2 * gcj.lon - wgs.lon)
 }
 
 /// GCJ &rarr; BD
-public func gcjBd(_ gcj: Coords) -> Coords {
+public func gcjBd(_ gcj: Coords, checkChina: Bool = true) -> Coords {
+    if checkChina && !inChina(gcj) {
+        return gcj
+    }
+    return gcjBdNC(gcj)
+}
+
+internal func gcjBdNC(_ gcj: Coords) -> Coords {
     let y = gcj.lat
     let x = gcj.lon
 
@@ -164,7 +181,14 @@ public func gcjBd(_ gcj: Coords) -> Coords {
 }
 
 /// BD &rarr; GCJ (fast)
-public func bdGcj(_ bd: Coords) -> Coords {
+public func bdGcj(_ bd: Coords, checkChina: Bool = true) -> Coords {
+    if checkChina && !inChina(bd) {
+        return bd
+    }
+    return bdGcjNC(bd)
+}
+
+internal func bdGcjNC(_ bd: Coords) -> Coords {
     let x = bd.lon - PRCoords.bdDLon
     let y = bd.lat - PRCoords.bdDLat
 
@@ -176,17 +200,35 @@ public func bdGcj(_ bd: Coords) -> Coords {
 
 /// BD &rarr; WGS (fast)
 public func bdWgs(_ bd: Coords, checkChina: Bool = true) -> Coords {
-    return gcjWgs(bdGcj(bd), checkChina: checkChina)
+    if checkChina && !inChina(bd) {
+        return bd
+    }
+    return bdWgsNC(bd)
+}
+
+internal func bdWgsNC(_ bd: Coords) -> Coords {
+    return gcjWgsNC(bdGcjNC(bd))
 }
 
 /// WGS &rarr; BD
 public func wgsBd(_ wgs: Coords, checkChina: Bool = true) -> Coords {
-    return gcjBd(wgsGcj(wgs, checkChina: checkChina))
+    if checkChina && !inChina(wgs) {
+        return wgs
+    }
+    return wgsBdNC(wgs)
+}
+
+internal func wgsBdNC(_ wgs: Coords) -> Coords {
+    return gcjBdNC(wgsGcjNC(wgs))
 }
 
 internal func refined(_ bad: Coords,
                       forward: (Coords) -> Coords,
                       reverse: (Coords) -> Coords) -> Coords {
+    if !inChina(bad) {
+        return bad
+    }
+
     var wgs = reverse(bad)
     var diff = Coords(.infinity, .infinity)
     var i = 0
@@ -202,17 +244,15 @@ internal func refined(_ bad: Coords,
 
 /// GCJ &rarr; WGS (refined)
 public func gcjWgsBored(_ gcj: Coords) -> Coords {
-    return refined(gcj, forward: { wgsGcj($0, checkChina: false) },
-                   reverse: { gcjWgs($0) })
+    return refined(gcj, forward: wgsGcjNC, reverse: gcjWgsNC)
 }
 
 /// BD &rarr; GCJ (refined)
 public func bdGcjBored(_ bd: Coords) -> Coords {
-    return refined(bd, forward: { gcjBd($0) }, reverse: { bdGcj($0) })
+    return refined(bd, forward: gcjBdNC, reverse: bdGcjNC)
 }
 
 /// BD &rarr; WGS (refined)
 public func bdWgsBored(_ bd: Coords) -> Coords {
-    return refined(bd, forward: { wgsBd($0, checkChina: false) },
-                   reverse: { bdWgs($0) })
+    return refined(bd, forward: wgsBdNC, reverse: bdWgsNC)
 }

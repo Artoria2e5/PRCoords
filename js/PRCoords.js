@@ -104,13 +104,14 @@ function _stringify(c) {
 	return "(" + c.lat + ", " + c.lon + ")"
 }
 
-function wgs_gcj(wgs, checkChina) {
-	if ((checkChina === undefined || checkChina) && !sanity_in_china_p(wgs)) {
-		console.warn("Non-Chinese coords found, returning as-is: " +
-					 _stringify(wgs))
-		return wgs
-	}
-	
+function _check_china(coords) {
+	if (sanity_in_china_p(coords)) return true
+	console.warn("Non-Chinese coords found, returning as-is: " +
+				 _stringify(coords))
+	return false
+}
+
+function wgs_gcj_nc(wgs) {
 	var x = wgs.lon - 105, y = wgs.lat - 35
 	
 	var dLat_m = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y +
@@ -139,12 +140,24 @@ function wgs_gcj(wgs, checkChina) {
     }
 }
 
-// rev_transform_rough; accuracy ~2e-6 deg (meter-level)
-function gcj_wgs(gcj, checkChina) {
-	return _coord_diff(gcj, _coord_diff(wgs_gcj(gcj, checkChina), gcj))
+function wgs_gcj(wgs, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(wgs)) return wgs
+	return wgs_gcj_nc(wgs)
 }
 
-function gcj_bd(gcj, __dummy__) {
+// rev_transform_rough; accuracy ~2e-6 deg (meter-level)
+function gcj_wgs_nc(gcj) {
+	return _coord_diff(gcj, _coord_diff(wgs_gcj_nc(gcj), gcj))
+}
+
+function gcj_wgs(gcj, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(gcj)) return gcj
+	return gcj_wgs_nc(gcj)
+}
+
+function gcj_bd_nc(gcj) {
 	var x = gcj.lon
 	var y = gcj.lat
 
@@ -157,8 +170,14 @@ function gcj_bd(gcj, __dummy__) {
 	}
 }
 
+function gcj_bd(gcj, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(gcj)) return gcj
+	return gcj_bd_nc(gcj)
+}
+
 // accuracy ~1e-7 deg (decimeter-level; exceeds usual data accuracy)
-function bd_gcj(bd, __dummy__) {
+function bd_gcj_nc(bd) {
 	var x = bd.lon - BD_DLON
 	var y = bd.lat - BD_DLAT
 	
@@ -171,24 +190,43 @@ function bd_gcj(bd, __dummy__) {
 	}
 }
 
-function bd_wgs(bd, checkChina) {
-	return gcj_wgs(bd_gcj(bd), checkChina)
+function bd_gcj(bd, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(bd)) return bd
+	return bd_gcj_nc(bd)
 }
 
-function wgs_bd(bd, checkChina) {
-	return gcj_bd(wgs_gcj(bd, checkChina))
+function bd_wgs_nc(bd) {
+	return gcj_wgs_nc(bd_gcj_nc(bd))
+}
+
+function bd_wgs(bd, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(bd)) return bd
+	return bd_wgs_nc(bd)
+}
+
+function wgs_bd_nc(wgs) {
+	return gcj_bd_nc(wgs_gcj_nc(wgs))
+}
+
+function wgs_bd(wgs, checkChina) {
+	if (checkChina === undefined) checkChina = true
+	if (checkChina && !_check_china(wgs)) return wgs
+	return wgs_bd_nc(wgs)
 }
 
 // Caijun 2014 fixed-point refinement
 function __bored__(fwd, rev) {
-	return function rev_bored(heck, checkChina) {
+	return function rev_bored(bad, checkChina) {
 		if (checkChina === undefined) checkChina = true
-		var curr = rev(heck, checkChina)
+		if (checkChina && !_check_china(bad)) return bad
+		var curr = rev(bad)
 		var diff = {lat: Infinity, lon: Infinity}
 
 		var i = 0
 		while (Math.abs(diff.lat) + Math.abs(diff.lon) > PRC_EPS && i++ < 10) {
-			diff = _coord_diff(fwd(curr, checkChina), heck)
+			diff = _coord_diff(fwd(curr), bad)
 			curr = _coord_diff(curr, diff)
 		}
 		
@@ -205,9 +243,9 @@ var exports = {
 	wgs_bd: wgs_bd,
 	bd_wgs: bd_wgs,
 	__bored__: __bored__,
-	gcj_wgs_bored: __bored__(wgs_gcj, gcj_wgs),
-	bd_gcj_bored: __bored__(gcj_bd, bd_gcj),
-	bd_wgs_bored: __bored__(wgs_bd, bd_wgs),
+	gcj_wgs_bored: __bored__(wgs_gcj_nc, gcj_wgs_nc),
+	bd_gcj_bored: __bored__(gcj_bd_nc, bd_gcj_nc),
+	bd_wgs_bored: __bored__(wgs_bd_nc, bd_wgs_nc),
 }
 Object.defineProperty(exports, '__esModule', { value: true })
 

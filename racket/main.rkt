@@ -109,6 +109,10 @@
   (and (<= 0.8293 (latlon-lat c) 55.8271)
        (<= 72.004 (latlon-lon c) 137.8347)))
 
+(: with-china-check (-> (-> latlon latlon) latlon latlon))
+(define (with-china-check f p)
+  (if (in-china? p) (f p) p))
+
 (: wgs-gcj* (-> latlon Boolean latlon))
 (define (wgs-gcj* wgs check-china?)
   (cond
@@ -160,8 +164,8 @@
 (: gcj-wgs (-> latlon latlon))
 (define (gcj-wgs gcj) (gcj-wgs* gcj #t))
 
-(: gcj-bd (-> latlon latlon))
-(define (gcj-bd gcj)
+(: gcj-bd-nc (-> latlon latlon))
+(define (gcj-bd-nc gcj)
   (let* ([y (latlon-lat gcj)]
          [x (latlon-lon gcj)]
          [r (+ (flsqrt (+ (* x x) (* y y)))
@@ -171,8 +175,11 @@
     (latlon (+ (* r (flsin theta)) bd-dlat)
             (+ (* r (flcos theta)) bd-dlon))))
 
-(: bd-gcj (-> latlon latlon))
-(define (bd-gcj bd)
+(: gcj-bd (-> latlon latlon))
+(define (gcj-bd gcj) (with-china-check gcj-bd-nc gcj))
+
+(: bd-gcj-nc (-> latlon latlon))
+(define (bd-gcj-nc bd)
   (let* ([x (- (latlon-lon bd) bd-dlon)]
          [y (- (latlon-lat bd) bd-dlat)]
          [r (- (flsqrt (+ (* x x) (* y y)))
@@ -182,16 +189,23 @@
     (latlon (* r (flsin theta))
             (* r (flcos theta)))))
 
+(: bd-gcj (-> latlon latlon))
+(define (bd-gcj bd) (with-china-check bd-gcj-nc bd))
+
 (: wgs-bd* (-> latlon Boolean latlon))
 (define (wgs-bd* wgs check-china?)
-  (gcj-bd (wgs-gcj* wgs check-china?)))
+  (if (and check-china? (not (in-china? wgs)))
+      wgs
+      (gcj-bd-nc (wgs-gcj* wgs #f))))
 
 (: wgs-bd (-> latlon latlon))
 (define (wgs-bd wgs) (wgs-bd* wgs #t))
 
 (: bd-wgs* (-> latlon Boolean latlon))
 (define (bd-wgs* bd check-china?)
-  (gcj-wgs* (bd-gcj bd) check-china?))
+  (if (and check-china? (not (in-china? bd)))
+      bd
+      (gcj-wgs* (bd-gcj-nc bd) #f)))
 
 (: bd-wgs (-> latlon latlon))
 (define (bd-wgs bd) (bd-wgs* bd #t))
@@ -200,26 +214,32 @@
 ;; the input, ten rounds or 1e-5 deg.
 (: bored (-> (-> latlon latlon) (-> latlon latlon) latlon latlon))
 (define (bored fwd rev bad)
-  (let loop ([wgs (rev bad)]
-             [diff (latlon +inf.0 +inf.0)]
-             [i 0])
-    (cond
-      [(or (>= i 10) (<= (dcoord-abs diff (latlon 0.0 0.0)) prc-eps)) wgs]
-      [else
-       (let ([d (dcoord (fwd wgs) bad)])
-         (loop (dcoord wgs d) d (+ i 1)))])))
+  (if (not (in-china? bad))
+      bad
+      (let loop ([wgs (rev bad)]
+                 [diff (latlon +inf.0 +inf.0)]
+                 [i 0])
+        (cond
+          [(or (>= i 10) (<= (dcoord-abs diff (latlon 0.0 0.0)) prc-eps)) wgs]
+          [else
+           (let ([d (dcoord (fwd wgs) bad)])
+             (loop (dcoord wgs d) d (+ i 1)))]))))
 
 (: gcj-wgs-bored (-> latlon latlon))
 (define (gcj-wgs-bored gcj)
-  (bored (lambda ([w : latlon]) (wgs-gcj* w #f)) gcj-wgs gcj))
+  (bored (lambda ([w : latlon]) (wgs-gcj* w #f))
+         (lambda ([g : latlon]) (gcj-wgs* g #f))
+         gcj))
 
 (: bd-gcj-bored (-> latlon latlon))
 (define (bd-gcj-bored bd)
-  (bored gcj-bd bd-gcj bd))
+  (bored gcj-bd-nc bd-gcj-nc bd))
 
 (: bd-wgs-bored (-> latlon latlon))
 (define (bd-wgs-bored bd)
-  (bored (lambda ([w : latlon]) (wgs-bd* w #f)) bd-wgs bd))
+  (bored (lambda ([w : latlon]) (wgs-bd* w #f))
+         (lambda ([b : latlon]) (bd-wgs* b #f))
+         bd))
 
 (module+ test
   (require typed/rackunit)

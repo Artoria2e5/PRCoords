@@ -92,12 +92,15 @@ def sanity_in_china_p(coords):
     return (0.8293 <= coords.lat <= 55.8271 and
             72.004 <= coords.lon <= 137.8347)
 
-def wgs_gcj(wgs, check_china=True):
-    '''Transform WGS-84 to GCJ-02.'''
+def _check_china(coords):
+    if sanity_in_china_p(coords):
+        return True
+    warnings.warn('Non-Chinese coords found, returning as-is: %r' % (coords,))
+    return False
+
+def _wgs_gcj_nc(wgs):
+    '''Transform WGS-84 to GCJ-02 without the China check.'''
     wgs = Coords(*wgs)
-    if check_china and not sanity_in_china_p(wgs):
-        warnings.warn('Non-Chinese coords found, returning as-is: %r' % (wgs,))
-        return wgs
 
     x, y = wgs.lon - 105, wgs.lat - 35
 
@@ -135,13 +138,27 @@ def wgs_gcj(wgs, check_china=True):
     return Coords(wgs.lat + (dLat_m / lat_deg_arclen),
                   wgs.lon + (dLon_m / lon_deg_arclen))
 
+def wgs_gcj(wgs, check_china=True):
+    '''Transform WGS-84 to GCJ-02.'''
+    wgs = Coords(*wgs)
+    if check_china and not _check_china(wgs):
+        return wgs
+    return _wgs_gcj_nc(wgs)
+
+def _gcj_wgs_nc(gcj):
+    '''Transform GCJ-02 to WGS-84 without the China check.'''
+    gcj = Coords(*gcj)
+    return gcj - (_wgs_gcj_nc(gcj) - gcj)
+
 def gcj_wgs(gcj, check_china=True):
     '''Transform GCJ-02 to WGS-84. Roundtrip ~2e-6 deg (meter-level).'''
     gcj = Coords(*gcj)
-    return gcj - (wgs_gcj(gcj, check_china) - gcj)
+    if check_china and not _check_china(gcj):
+        return gcj
+    return _gcj_wgs_nc(gcj)
 
-def gcj_bd(gcj, _dummy=False):
-    '''Transform GCJ-02 to BD-09.'''
+def _gcj_bd_nc(gcj):
+    '''Transform GCJ-02 to BD-09 without the China check.'''
     y, x = gcj
 
     # trivia: pycoordtrans actually describes how these values are calculated
@@ -151,9 +168,16 @@ def gcj_bd(gcj, _dummy=False):
     # Hard-coded default deviations again!
     return Coords(r * sin(theta) + BD_DLAT, r * cos(theta) + BD_DLON)
 
+def gcj_bd(gcj, check_china=True):
+    '''Transform GCJ-02 to BD-09.'''
+    gcj = Coords(*gcj)
+    if check_china and not _check_china(gcj):
+        return gcj
+    return _gcj_bd_nc(gcj)
+
 # Yes, we can implement a "precise" one too.
-def bd_gcj(bd, _dummy=False):
-    '''Transform BD-09 to GCJ-02. Roundtrip ~2e-7 deg (decimeter-level).'''
+def _bd_gcj_nc(bd):
+    '''Transform BD-09 to GCJ-02 without the China check. Roundtrip ~2e-7 deg (decimeter-level).'''
     bd = Coords(*bd)
     x = bd.lon - BD_DLON
     y = bd.lat - BD_DLAT
@@ -164,13 +188,34 @@ def bd_gcj(bd, _dummy=False):
 
     return Coords(r * sin(theta), r * cos(theta))
 
+def bd_gcj(bd, check_china=True):
+    '''Transform BD-09 to GCJ-02. Roundtrip ~2e-7 deg (decimeter-level).'''
+    bd = Coords(*bd)
+    if check_china and not _check_china(bd):
+        return bd
+    return _bd_gcj_nc(bd)
+
+def _bd_wgs_nc(bd):
+    '''Transform BD-09 to WGS-84 without the China check. Roundtrip ~2e-6 deg (meter-level).'''
+    return _gcj_wgs_nc(_bd_gcj_nc(bd))
+
 def bd_wgs(bd, check_china=True):
     '''Transform BD-09 to WGS-84. Roundtrip ~2e-6 deg (meter-level).'''
-    return gcj_wgs(bd_gcj(bd), check_china)
+    bd = Coords(*bd)
+    if check_china and not _check_china(bd):
+        return bd
+    return _bd_wgs_nc(bd)
 
-def wgs_bd(bd, check_china=True):
+def _wgs_bd_nc(wgs):
+    '''Transform WGS-84 to BD-09 without the China check.'''
+    return _gcj_bd_nc(_wgs_gcj_nc(wgs))
+
+def wgs_bd(wgs, check_china=True):
     '''Transform WGS-84 to BD-09.'''
-    return gcj_bd(wgs_gcj(bd, check_china))
+    wgs = Coords(*wgs)
+    if check_china and not _check_china(wgs):
+        return wgs
+    return _wgs_bd_nc(wgs)
 
 def _bored(fwd, rev):
     '''
@@ -178,20 +223,25 @@ def _bored(fwd, rev):
     gcj: 4 calls to wgs_gcj; ~0.1mm acc
     '''
     def rev_bored(bad, check_china=True):
-        wgs = rev(bad)
         bad = Coords(*bad)
+        if check_china and not _check_china(bad):
+            return bad
+        wgs = rev(bad)
         diff = Coords(_inf, _inf) # canary
 
         # Wait till we hit fixed point or get bored
         i = 0
         while i < 10 and abs(diff) > PRC_EPS:
-            diff = fwd(wgs, False) - bad
+            diff = fwd(wgs) - bad
             wgs = wgs - diff
             i += 1
 
         return wgs
 
-    rev_bored.__name__ = rev.__name__ + '_bored'
+    name = rev.__name__.strip('_')
+    if name.endswith('_nc'):
+        name = name[:-3]
+    rev_bored.__name__ = name + '_bored'
     rev_bored.__doc__ = rev.__doc__ + ' with iterative refinement for better accuracy.'
     return rev_bored
 
@@ -201,6 +251,9 @@ def _bored(fwd, rev):
 # original GCJ implementation contains noise from a linear-modulo PRNG,
 # and Baidu seems to do similar things with their API too.
 
-gcj_wgs_bored = _bored(wgs_gcj, gcj_wgs)
-bd_gcj_bored = _bored(gcj_bd, bd_gcj)
-bd_wgs_bored = _bored(wgs_bd, bd_wgs)
+gcj_wgs_bored = _bored(_wgs_gcj_nc, _gcj_wgs_nc)
+bd_gcj_bored = _bored(_gcj_bd_nc, _bd_gcj_nc)
+bd_wgs_bored = _bored(_wgs_bd_nc, _bd_wgs_nc)
+gcj_wgs_bored.__doc__ = 'Transform GCJ-02 to WGS-84 with iterative refinement for better accuracy.'
+bd_gcj_bored.__doc__ = 'Transform BD-09 to GCJ-02 with iterative refinement for better accuracy.'
+bd_wgs_bored.__doc__ = 'Transform BD-09 to WGS-84 with iterative refinement for better accuracy.'

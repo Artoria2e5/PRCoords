@@ -120,19 +120,20 @@ test vectors live in the <a
 href="https://github.com/Artoria2e5/PRCoords">main repository</a>. The
 code is dedicated to the Public Domain under CC0.</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE Strict #-}</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">PRCoords</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    ( <span class="dt">PCoords</span>(<span class="op">..</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    , inChina</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    , wgsGcj, wgsGcjNC</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    , gcjWgs, gcjWgsNC</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    , gcjBd, gcjBdNC, bdGcj, bdGcjNC</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    , wgsBd, wgsBdNC</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    , bdWgs, bdWgsNC</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    , gcjWgsBored, bdGcjBored, bdWgsBored</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    , bored3</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">where</span></span></code></pre></div>
+class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE FlexibleInstances #-}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE Strict #-}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">PRCoords</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    ( <span class="dt">PCoords</span>(<span class="op">..</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    , inChina</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    , wgsGcj, wgsGcjNC</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    , gcjWgs, gcjWgsNC</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    , gcjBd, gcjBdNC, bdGcj, bdGcjNC</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    , wgsBd, wgsBdNC</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    , bdWgs, bdWgsNC</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    , gcjWgsBored, bdGcjBored, bdWgsBored</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    , bored3</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">where</span></span></code></pre></div>
 <h2 id="points">Points</h2>
 <p>A point is a pair of degrees. Latitude is first, matching the rest of
 the project.</p>
@@ -193,10 +194,18 @@ class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="c
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.8293</span> <span class="op">&lt;=</span> lat <span class="op">&amp;&amp;</span> lat <span class="op">&lt;=</span> <span class="fl">55.8271</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a> <span class="op">&amp;&amp;</span> <span class="fl">72.004</span> <span class="op">&lt;=</span> lon <span class="op">&amp;&amp;</span> lon <span class="op">&lt;=</span> <span class="fl">137.8347</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ot">withChinaCheck ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>withChinaCheck f p</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> inChina p <span class="ot">=</span> f p</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> p</span></code></pre></div>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> <span class="dt">WithChinaCheck</span> f <span class="kw">where</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="ot">    withChinaCheck ::</span> f <span class="ot">-&gt;</span> f</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">WithChinaCheck</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="kw">where</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    withChinaCheck f p</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> inChina p <span class="ot">=</span> f p</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> p</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">WithChinaCheck</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="kw">where</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    withChinaCheck f bad next</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> inChina bad <span class="ot">=</span> f bad next</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> bad</span></code></pre></div>
 <h2 id="wgs-84-to-gcj-02">WGS-84 to GCJ-02</h2>
 <p>GCJ-02 works by finding out the desired distortion of arc length,
 then converting to degrees.</p>
@@ -310,33 +319,44 @@ exceeds the accuracy of the source data. The original GCJ implementation
 contains noise from a linear-congruential pseudo-random generator, and
 Baidu’s API appears to do something similar, so there is no point
 chasing the last bit.</p>
+<p>The China check belongs on the outside of the loop, not on every
+call. An intermediate point can leave the rectangle even when the input
+is inside; handing the check down would then either stop the refinement
+early or let a checked composite restart it from a different branch. We
+therefore test bad once and run the loop with the NC maps.</p>
 <div class="sourceCode" id="cb13"><pre
 class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>bored fwd guess bad <span class="ot">=</span> go guess (<span class="dt">PCoords</span> inf inf) (<span class="dv">0</span><span class="ot"> ::</span> <span class="dt">Int</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    go wgs diff i</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> i <span class="op">&gt;=</span> <span class="dv">10</span> <span class="ot">=</span> wgs</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> magnitude diff <span class="op">&lt;=</span> prcEps <span class="ot">=</span> wgs</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> go (wgs <span class="op">-</span> d) d (i <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="kw">where</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        d <span class="ot">=</span> fwd wgs <span class="op">-</span> bad</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    magnitude (<span class="dt">PCoords</span> la lo) <span class="ot">=</span> <span class="fu">abs</span> la <span class="op">+</span> <span class="fu">abs</span> lo</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>gcjWgsBored bad <span class="ot">=</span> bored wgsGcjNC (gcjWgs bad) bad</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>bored fwd guess bad <span class="ot">=</span> withChinaCheck (boredNC fwd) bad guess</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ot">boredNC ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>boredNC fwd bad guess <span class="ot">=</span> go guess (<span class="dt">PCoords</span> inf inf) (<span class="dv">0</span><span class="ot"> ::</span> <span class="dt">Int</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    go wgs diff i</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> i <span class="op">&gt;=</span> <span class="dv">10</span> <span class="ot">=</span> wgs</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> magnitude diff <span class="op">&lt;=</span> prcEps <span class="ot">=</span> wgs</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>      <span class="op">|</span> <span class="fu">otherwise</span> <span class="ot">=</span> go (wgs <span class="op">-</span> d) d (i <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>      <span class="kw">where</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>        d <span class="ot">=</span> fwd wgs <span class="op">-</span> bad</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    magnitude (<span class="dt">PCoords</span> la lo) <span class="ot">=</span> <span class="fu">abs</span> la <span class="op">+</span> <span class="fu">abs</span> lo</span>
 <span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcjBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>bdGcjBored bad <span class="ot">=</span> bored gcjBdNC (bdGcj bad) bad</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="ot">gcjWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>gcjWgsBored bad <span class="ot">=</span> bored wgsGcjNC (gcjWgsNC bad) bad</span>
 <span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>bdWgsBored bad <span class="ot">=</span> bored wgsBdNC (bdWgs bad) bad</span></code></pre></div>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="ot">bdGcjBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>bdGcjBored bad <span class="ot">=</span> bored gcjBdNC (bdGcjNC bad) bad</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="ot">bdWgsBored ::</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>bdWgsBored bad <span class="ot">=</span> bored wgsBdNC (bdWgsNC bad) bad</span></code></pre></div>
 <p>Usually three rounds are enough, so a fixed-count variant skips the
 convergence test:</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode haskell literate"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">bored3 ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>bored3 fwd guess bad <span class="ot">=</span> go (<span class="dv">3</span><span class="ot"> ::</span> <span class="dt">Int</span>) guess</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    go <span class="dv">0</span> p <span class="ot">=</span> p</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    go n p <span class="ot">=</span> go (n <span class="op">-</span> <span class="dv">1</span>) (p <span class="op">-</span> (fwd p <span class="op">-</span> bad))</span></code></pre></div>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>bored3 fwd guess bad <span class="ot">=</span> withChinaCheck (bored3NC fwd) bad guess</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ot">bored3NC ::</span> (<span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span>) <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span> <span class="ot">-&gt;</span> <span class="dt">PCoords</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>bored3NC fwd bad guess <span class="ot">=</span> go (<span class="dv">3</span><span class="ot"> ::</span> <span class="dt">Int</span>) guess</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    go <span class="dv">0</span> p <span class="ot">=</span> p</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    go n p <span class="ot">=</span> go (n <span class="op">-</span> <span class="dv">1</span>) (p <span class="op">-</span> (fwd p <span class="op">-</span> bad))</span></code></pre></div>
 </body>
 </html>

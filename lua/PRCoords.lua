@@ -72,21 +72,33 @@ local function delta(lat, lon)
     return dlat_m / lat_deg_arclen, dlon_m / lon_deg_arclen
 end
 
+local function wgs_gcj_nc(wlat, wlon)
+    local dlat, dlon = delta(wlat, wlon)
+    return wlat + dlat, wlon + dlon
+end
+
 function PRCoords.wgs_gcj(wlat, wlon, check_china)
     if (check_china == nil or check_china) and
         not PRCoords.in_china(wlat, wlon) then
         return wlat, wlon
     end
-    local dlat, dlon = delta(wlat, wlon)
-    return wlat + dlat, wlon + dlon
+    return wgs_gcj_nc(wlat, wlon)
 end
 
-function PRCoords.gcj_wgs(gcj_lat, gcj_lon, check_china)
-    local wlat, wlon = PRCoords.wgs_gcj(gcj_lat, gcj_lon, check_china)
+local function gcj_wgs_nc(gcj_lat, gcj_lon)
+    local wlat, wlon = wgs_gcj_nc(gcj_lat, gcj_lon)
     return 2 * gcj_lat - wlat, 2 * gcj_lon - wlon
 end
 
-function PRCoords.gcj_bd(gcj_lat, gcj_lon)
+function PRCoords.gcj_wgs(gcj_lat, gcj_lon, check_china)
+    if (check_china == nil or check_china) and
+        not PRCoords.in_china(gcj_lat, gcj_lon) then
+        return gcj_lat, gcj_lon
+    end
+    return gcj_wgs_nc(gcj_lat, gcj_lon)
+end
+
+local function gcj_bd_nc(gcj_lat, gcj_lon)
     local y, x = gcj_lat, gcj_lon
 
     local r = sqrt(x * x + y * y) + 0.00002 * sinpi(y * 3000 / 180)
@@ -96,7 +108,15 @@ function PRCoords.gcj_bd(gcj_lat, gcj_lon)
         r * cos(theta) + PRCoords.BD_DLON
 end
 
-function PRCoords.bd_gcj(bd_lat, bd_lon)
+function PRCoords.gcj_bd(gcj_lat, gcj_lon, check_china)
+    if (check_china == nil or check_china) and
+        not PRCoords.in_china(gcj_lat, gcj_lon) then
+        return gcj_lat, gcj_lon
+    end
+    return gcj_bd_nc(gcj_lat, gcj_lon)
+end
+
+local function bd_gcj_nc(bd_lat, bd_lon)
     local x, y = bd_lon - PRCoords.BD_DLON, bd_lat - PRCoords.BD_DLAT
 
     local r = sqrt(x * x + y * y) - 0.00002 * sinpi(y * 3000 / 180)
@@ -105,27 +125,55 @@ function PRCoords.bd_gcj(bd_lat, bd_lon)
     return r * sin(theta), r * cos(theta)
 end
 
+function PRCoords.bd_gcj(bd_lat, bd_lon, check_china)
+    if (check_china == nil or check_china) and
+        not PRCoords.in_china(bd_lat, bd_lon) then
+        return bd_lat, bd_lon
+    end
+    return bd_gcj_nc(bd_lat, bd_lon)
+end
+
+local function bd_wgs_nc(bd_lat, bd_lon)
+    local g_lat, g_lon = bd_gcj_nc(bd_lat, bd_lon)
+    return gcj_wgs_nc(g_lat, g_lon)
+end
+
 function PRCoords.bd_wgs(bd_lat, bd_lon, check_china)
-    local g_lat, g_lon = PRCoords.bd_gcj(bd_lat, bd_lon)
-    return PRCoords.gcj_wgs(g_lat, g_lon, check_china)
+    if (check_china == nil or check_china) and
+        not PRCoords.in_china(bd_lat, bd_lon) then
+        return bd_lat, bd_lon
+    end
+    return bd_wgs_nc(bd_lat, bd_lon)
+end
+
+local function wgs_bd_nc(wlat, wlon)
+    local g_lat, g_lon = wgs_gcj_nc(wlat, wlon)
+    return gcj_bd_nc(g_lat, g_lon)
 end
 
 function PRCoords.wgs_bd(wlat, wlon, check_china)
-    local g_lat, g_lon = PRCoords.wgs_gcj(wlat, wlon, check_china)
-    return PRCoords.gcj_bd(g_lat, g_lon)
+    if (check_china == nil or check_china) and
+        not PRCoords.in_china(wlat, wlon) then
+        return wlat, wlon
+    end
+    return wgs_bd_nc(wlat, wlon)
 end
 
 -- Caijun 2014 fixed-point refinement, called "bored" because the result
 -- outruns the noise in the source data anyway.
 local function bored(fwd, rev)
     return function(bad_lat, bad_lon, check_china)
-        local wlat, wlon = rev(bad_lat, bad_lon, check_china)
+        if (check_china == nil or check_china) and
+            not PRCoords.in_china(bad_lat, bad_lon) then
+            return bad_lat, bad_lon
+        end
+        local wlat, wlon = rev(bad_lat, bad_lon)
         local diff_lat, diff_lon = math.huge, math.huge
         local i = 0
 
         while i < 10 and abs(diff_lat) + abs(diff_lon) >
             PRCoords.PRC_EPS do
-            local tlat, tlon = fwd(wlat, wlon, false)
+            local tlat, tlon = fwd(wlat, wlon)
             diff_lat, diff_lon = tlat - bad_lat, tlon - bad_lon
             wlat, wlon = wlat - diff_lat, wlon - diff_lon
             i = i + 1
@@ -135,9 +183,9 @@ local function bored(fwd, rev)
     end
 end
 
-PRCoords.gcj_wgs_bored = bored(PRCoords.wgs_gcj, PRCoords.gcj_wgs)
-PRCoords.bd_gcj_bored = bored(PRCoords.gcj_bd, PRCoords.bd_gcj)
-PRCoords.bd_wgs_bored = bored(PRCoords.wgs_bd, PRCoords.bd_wgs)
+PRCoords.gcj_wgs_bored = bored(wgs_gcj_nc, gcj_wgs_nc)
+PRCoords.bd_gcj_bored = bored(gcj_bd_nc, bd_gcj_nc)
+PRCoords.bd_wgs_bored = bored(wgs_bd_nc, bd_wgs_nc)
 
 function PRCoords.cdiff(a_lat, a_lon, b_lat, b_lon)
     return a_lat - b_lat, a_lon - b_lon

@@ -7,7 +7,7 @@ The other ports and the test vectors live in the
 [main repository](https://github.com/Artoria2e5/PRCoords).
 The code is dedicated to the Public Domain under CC0.
 
-> {-# LANGUAGE Strict #-}
+> {-# LANGUAGE FlexibleInstances, Strict #-}
 >
 > module PRCoords
 >     ( PCoords(..)
@@ -93,10 +93,18 @@ own definition of "inside".
 >     0.8293 <= lat && lat <= 55.8271
 >  && 72.004 <= lon && lon <= 137.8347
 >
-> withChinaCheck :: (PCoords -> PCoords) -> PCoords -> PCoords
-> withChinaCheck f p
->     | inChina p = f p
->     | otherwise = p
+> class WithChinaCheck f where
+>     withChinaCheck :: f -> f
+>
+> instance WithChinaCheck (PCoords -> PCoords) where
+>     withChinaCheck f p
+>       | inChina p = f p
+>       | otherwise = p
+>
+> instance WithChinaCheck (PCoords -> PCoords -> PCoords) where
+>     withChinaCheck f bad next
+>       | inChina bad = f bad next
+>       | otherwise = bad
 
 WGS-84 to GCJ-02
 ----------------
@@ -228,8 +236,17 @@ of the source data. The original GCJ implementation contains noise from a
 linear-congruential pseudo-random generator, and Baidu's API appears to do
 something similar, so there is no point chasing the last bit.
 
+The China check belongs on the outside of the loop, not on every call.
+An intermediate point can leave the rectangle even when the input is inside;
+handing the check down would then either stop the refinement early or let a
+checked composite restart it from a different branch.
+We therefore test bad once and run the loop with the NC maps.
+
 > bored :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
-> bored fwd guess bad = go guess (PCoords inf inf) (0 :: Int)
+> bored fwd guess bad = withChinaCheck (boredNC fwd) bad guess
+>
+> boredNC :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
+> boredNC fwd bad guess = go guess (PCoords inf inf) (0 :: Int)
 >   where
 >     go wgs diff i
 >       | i >= 10 = wgs
@@ -240,19 +257,22 @@ something similar, so there is no point chasing the last bit.
 >     magnitude (PCoords la lo) = abs la + abs lo
 >
 > gcjWgsBored :: PCoords -> PCoords
-> gcjWgsBored bad = bored wgsGcjNC (gcjWgs bad) bad
+> gcjWgsBored bad = bored wgsGcjNC (gcjWgsNC bad) bad
 >
 > bdGcjBored :: PCoords -> PCoords
-> bdGcjBored bad = bored gcjBdNC (bdGcj bad) bad
+> bdGcjBored bad = bored gcjBdNC (bdGcjNC bad) bad
 >
 > bdWgsBored :: PCoords -> PCoords
-> bdWgsBored bad = bored wgsBdNC (bdWgs bad) bad
+> bdWgsBored bad = bored wgsBdNC (bdWgsNC bad) bad
 
 Usually three rounds are enough, so a fixed-count variant skips the
 convergence test:
 
 > bored3 :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
-> bored3 fwd guess bad = go (3 :: Int) guess
+> bored3 fwd guess bad = withChinaCheck (bored3NC fwd) bad guess
+>
+> bored3NC :: (PCoords -> PCoords) -> PCoords -> PCoords -> PCoords
+> bored3NC fwd bad guess = go (3 :: Int) guess
 >   where
 >     go 0 p = p
 >     go n p = go (n - 1) (p - (fwd p - bad))
