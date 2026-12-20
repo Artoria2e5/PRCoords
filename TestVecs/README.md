@@ -45,7 +45,7 @@ or stdin and writes the same eight columns to stdout:
     racket racket/vecs.rkt TestVecs/inputs.tsv
     runghc haskell/Vecs.hs TestVecs/inputs.tsv
     octave-cli --quiet --path matlab matlab/vecs.m TestVecs/inputs.tsv
-    go run ./go/cmd/vecs TestVecs/inputs.tsv
+    cd go && go run ./cmd/vecs ../TestVecs/inputs.tsv
     lua lua/vecs.lua TestVecs/inputs.tsv
     swift run vecs TestVecs/inputs.tsv
 
