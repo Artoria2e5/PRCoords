@@ -21,7 +21,10 @@ At a commit, perform:
 ```bash
 OLD_BRANCH=$(git rev-parse racket)
 CURR_TREE=$(git rev-parse HEAD:racket)
-NEW_BRANCH=$(git commit-tree -m "$(git describe)" -p "$OLD_BRANCH" "$CURR_TREE")
+RACKET=${RACKET:-racket}
+VER=$(cd racket && "$RACKET" -e '(require setup/getinfo) (displayln ((get-info/full ".") '\''version))')
+NEW_BRANCH=$(git commit-tree -m "$VER" -p "$OLD_BRANCH" "$CURR_TREE")
 git branch -f racket "$NEW_BRANCH"
 git push origin racket --force
+git push gitee racket --force
 ```
